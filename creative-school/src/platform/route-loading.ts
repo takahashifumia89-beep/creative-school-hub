@@ -1,3 +1,4 @@
+export const loadProgramming = () => import("@/features/programming/ProgrammingPage");
 export const loadSpark = () => import("./SparkPage");
 export const loadDashboard = () => import("@/features/dashboard/DashboardPage");
 export const loadProjects = () => import("@/features/projects/ProjectsPage");
@@ -20,7 +21,8 @@ export function prefetchRoute(path: string) {
     return;
   started.add(path);
   let promise: Promise<unknown> | undefined;
-  if (path.startsWith("/spark")) promise = loadSpark();
+  if (path === "/programming") promise = loadProgramming();
+  else if (path.startsWith("/spark")) promise = loadSpark();
   else if (path.startsWith("/learn")) promise = loadLearning();
   else if (path.startsWith("/dashboard")) promise = loadDashboard();
   else if (path.startsWith("/projects")) promise = loadProjects();

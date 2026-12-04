@@ -1,0 +1,346 @@
+.algo-page {
+  --algo-accent: #ad380f;
+  --algo-accent-text: #fff9f2;
+  --algo-outline: #d7c9b8;
+  --algo-surface: #fffdf8;
+  --algo-base: #f5efe4;
+  --algo-ink: #24211e;
+  --algo-muted: #61574b;
+  --algo-mark: #f4ddc8;
+  --algo-green: #176645;
+  font-family: "Inter Variable", system-ui, sans-serif;
+  min-height: calc(100dvh - 70px);
+  background: var(--algo-base);
+  color: var(--algo-ink);
+}
+.dark .algo-page {
+  --algo-accent: #ffa779;
+  --algo-accent-text: #2a190f;
+  --algo-outline: #50463d;
+  --algo-surface: #231f1b;
+  --algo-base: #191714;
+  --algo-ink: #f7eee4;
+  --algo-muted: #c2b29f;
+  --algo-mark: #473025;
+  --algo-green: #8ccea6;
+}
+.algo-page :focus-visible {
+  outline: 3px solid var(--algo-accent);
+  outline-offset: 3px;
+}
+.algo-hero,
+.algo-content {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 4vw, 3.25rem);
+}
+.algo-hero {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 4rem);
+  min-height: 430px;
+}
+.algo-hero h1 {
+  font-family: "Space Grotesk Variable", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.55rem, 5.6vw, 5.45rem);
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  margin: 0.85rem 0 1.1rem;
+}
+.algo-hero p:not(.algo-kicker) {
+  line-height: 1.6;
+  color: var(--algo-muted);
+  max-width: 55ch;
+}
+.algo-hero .algo-row {
+  margin-top: 1.25rem;
+}
+.algo-kicker,
+.algo-index,
+.algo-terminal {
+  font-family: "DM Mono", ui-monospace, monospace;
+}
+.algo-kicker {
+  color: var(--algo-accent);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.algo-terminal {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.15rem;
+  min-width: 0;
+  border: 1px solid #51463f;
+  border-radius: 12px;
+  box-shadow: 8px 8px 0 var(--algo-outline);
+  background: #26211d;
+  color: #fff3e6;
+}
+.algo-terminal > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #67584e;
+  padding-bottom: 0.7rem;
+  font-size: 0.82rem;
+  color: #f0c2a7;
+}
+.algo-hero .algo-terminal p {
+  color: #eed5c2;
+}
+.algo-terminal-cells,
+.algo-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+.algo-terminal-cells span {
+  border: 1px solid #67584e;
+  min-width: 1.85rem;
+  text-align: center;
+  border-radius: 4px;
+  padding: 0.13rem 0.25rem;
+  font-size: 0.84rem;
+}
+.algo-terminal-cells .found {
+  background: #bce5ba;
+  color: #183b26;
+  border-color: #bce5ba;
+  font-weight: 700;
+}
+.algo-terminal dl {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.8rem;
+}
+.algo-terminal dl > div {
+  border-left: 2px solid #ec9162;
+  padding-inline-start: 0.7rem;
+}
+.algo-terminal dt,
+.algo-terminal-note {
+  font-size: 0.8rem;
+}
+.algo-terminal dd {
+  font-size: 2rem;
+  font-weight: 700;
+}
+.algo-content {
+  border-top: 1px solid var(--algo-outline);
+  scroll-margin-top: 1rem;
+  min-width: 0;
+}
+.algo-content h2 {
+  font-size: clamp(1.7rem, 3vw, 2.7rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  margin: 1rem 0;
+}
+.algo-content h3 {
+  font-size: 1.1rem;
+  font-weight: 720;
+}
+.algo-tabs,
+.algo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.algo-page button,
+.algo-page .algo-row a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 42px;
+  padding: 0.45rem 0.82rem;
+  border-radius: 6px;
+  border: 1px solid var(--algo-outline);
+  background: var(--algo-surface);
+  color: var(--algo-ink);
+  font-size: 0.88rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: start;
+}
+.algo-page button:hover:not(:disabled),
+.algo-page .algo-row a:hover {
+  border-color: var(--algo-accent);
+}
+.algo-page button:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+.algo-page .algo-primary {
+  background: var(--algo-accent);
+  color: var(--algo-accent-text);
+  border-color: var(--algo-accent);
+}
+.algo-page [aria-pressed="true"],
+.algo-page [aria-current="step"] {
+  background: var(--algo-mark);
+  border-color: var(--algo-accent);
+}
+.algo-stack {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+.algo-grid {
+  display: grid;
+  gap: 0.85rem;
+}
+.algo-grid.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.algo-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.algo-card {
+  background: var(--algo-surface);
+  border: 1px solid var(--algo-outline);
+  border-radius: 10px;
+  padding: clamp(0.85rem, 2vw, 1.35rem);
+  min-width: 0;
+}
+.algo-lesson {
+  display: grid;
+  grid-template-columns: minmax(175px, 0.27fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.85rem;
+}
+.algo-unit-list {
+  display: grid;
+  gap: 0.45rem;
+}
+.algo-unit-list button {
+  justify-content: start;
+}
+.algo-subtle,
+.algo-index,
+.algo-evidence dt {
+  color: var(--algo-muted);
+}
+.algo-page pre,
+.algo-page textarea {
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  padding: 0.85rem;
+  line-height: 1.6;
+  overflow: auto;
+  background: #26211d;
+  color: #fff3e6;
+}
+.algo-page textarea {
+  width: 100%;
+  min-height: 175px;
+  resize: vertical;
+}
+.algo-callout {
+  border-inline-start: 3px solid var(--algo-accent);
+  background: var(--algo-mark);
+  padding: 0.65rem 0.85rem;
+}
+.algo-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid var(--algo-outline);
+  border-radius: 6px;
+  padding: 0.55rem;
+}
+.algo-assessment {
+  max-width: 800px;
+}
+.algo-steps .answered:not([aria-current]) {
+  border-color: var(--algo-green);
+}
+.algo-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+.algo-inputs label {
+  display: grid;
+  gap: 0.35rem;
+}
+.algo-page input:not([type="radio"]),
+.algo-page select {
+  border: 1px solid var(--algo-outline);
+  border-radius: 6px;
+  padding: 0.45rem;
+  background: var(--algo-surface);
+  color: var(--algo-ink);
+  max-width: 100%;
+}
+.algo-lane {
+  display: grid;
+  gap: 0.75rem;
+}
+.algo-cells span {
+  position: relative;
+  text-align: center;
+  padding: 0.35rem 0.4rem 0.25rem;
+  min-width: 2.4rem;
+  border: 1px solid var(--algo-outline);
+  border-radius: 5px;
+  font-family: ui-monospace, monospace;
+}
+.algo-cells small {
+  display: block;
+  font-size: 0.65rem;
+}
+.algo-cells .active {
+  border-color: var(--algo-accent);
+  background: var(--algo-mark);
+}
+.algo-cells .excluded {
+  opacity: 0.55;
+}
+.algo-cells .found {
+  border-color: var(--algo-green);
+  color: var(--algo-green);
+  font-weight: bold;
+}
+.algo-cases li,
+.algo-evidence > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--algo-outline);
+  padding: 0.35rem 0;
+}
+.algo-cases code {
+  overflow-wrap: anywhere;
+}
+.algo-cases .pass {
+  color: var(--algo-green);
+}
+.algo-cases .fail {
+  color: var(--algo-accent);
+}
+.algo-score {
+  font-size: 2.2rem;
+  color: var(--algo-accent);
+}
+.algo-page progress {
+  appearance: auto;
+  width: 100%;
+  accent-color: var(--algo-accent);
+}
+@media (max-width: 740px) {
+  .algo-hero,
+  .algo-lesson,
+  .algo-grid.three,
+  .algo-grid.two {
+    grid-template-columns: 1fr;
+  }
+  .algo-hero {
+    min-height: auto;
+  }
+}

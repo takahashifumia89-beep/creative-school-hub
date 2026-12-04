@@ -4,6 +4,7 @@ import { LanguageSwitcher, L, useLocale } from "@/platform/locale";
 import { lockScroll } from "@/platform/Dialog";
 import {
   loadSpark,
+  loadProgramming,
   loadDashboard,
   loadProjects,
   loadPortfolio,
@@ -20,6 +21,7 @@ import { ErrorBoundary } from "@/components/error-boundary";
 import {
   CircleCheck,
   Compass,
+  Code2,
   Eye,
   Flame,
   FolderKanban,
@@ -59,6 +61,7 @@ const Settings = lazy(() =>
     import("@/platform/Pages").then((m) => ({ default: m.PublicPage })),
   );
 const SparkPage = lazy(loadSpark),
+  ProgrammingPage = lazy(loadProgramming),
   LearningPage = lazy(loadLearning),
   StudioPage = lazy(loadStudio),
   DashboardPage = lazy(() =>
@@ -97,6 +100,7 @@ const navGroups = [
       { href: "/dashboard", label: "Обзор", icon: LayoutDashboard },
       { href: "/spark", label: "Искра", icon: Sparkles },
       { href: "/learn", label: "Обучение", icon: Compass },
+      { href: "/programming", label: "AlgoStep", icon: Code2 },
       { href: "/projects", label: "Проекты", icon: FolderKanban },
       { href: "/portfolio", label: "Портфолио", icon: Eye },
     ],
@@ -553,6 +557,7 @@ function App() {
   const publicRoute =
     location === "/" ||
     location === "/spark" ||
+    location === "/programming" ||
     location === "/auth" ||
     location.startsWith("/u/") ||
     location.startsWith("/p/");
@@ -562,6 +567,16 @@ function App() {
         <Switch>
           <Route path="/">
             {() => <LandingPage onTheme={toggleTheme} isDark={isDark} />}
+          </Route>
+          <Route path="/programming">
+            <header className="spark-public-header">
+              <Logo />
+              <div>
+                <LanguageSwitcher />
+                <ThemeToggle isDark={isDark} onToggle={toggleTheme} />
+              </div>
+            </header>
+            <ProgrammingPage />
           </Route>
           <Route path="/spark">
             {() => (

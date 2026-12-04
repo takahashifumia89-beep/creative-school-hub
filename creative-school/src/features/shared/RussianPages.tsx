@@ -43,6 +43,9 @@ export function LandingPage({
           >
             {isDark ? <Sun size={15} /> : <Moon size={15} />}
           </button>
+          <Link href="/programming" className="text-sm font-semibold text-foreground hover:text-primary">
+            {t(L("Программирование", "Programming", "Бағдарламалау"))}
+          </Link>
           <Link
             href="/auth"
             className="text-sm text-muted-foreground hover:text-primary"
