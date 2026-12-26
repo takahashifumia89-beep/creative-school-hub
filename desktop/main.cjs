@@ -3,6 +3,7 @@ const { readFileSync, writeFileSync } = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
+const defaultOrigin = "https://creative-school-hub.takahashifumia89.workers.dev";
 const setup = path.join(__dirname, "setup.html");
 let window;
 let origin;
@@ -79,7 +80,7 @@ ipcMain.handle("desktop:set-site", async (event, value) => {
 });
 
 app.whenReady().then(() => {
-  origin = loadConfig();
+  origin = loadConfig() ?? defaultOrigin;
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     { label: "Приложение", submenu: [
       { label: "Открыть сайт", accelerator: "CmdOrCtrl+Home", click: () => void openSite() },

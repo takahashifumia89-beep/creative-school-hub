@@ -29,7 +29,12 @@ import {
   type Project,
   type User,
 } from "./client";
-import { validDocument, draftSchema, type ProjectKind } from "./schema";
+import {
+  validDocument,
+  draftSchema,
+  type ProjectKind,
+  type PaintingDocument,
+} from "./schema";
 import "./studio-shell.css";
 import { FloatingAssistant } from "./FloatingAssistant";
 const Design = lazy(() =>
@@ -41,7 +46,9 @@ const Model = lazy(() =>
   import("../features/studio/Editor3D").then((m) => ({ default: m.Editor3D })),
 );
 const Media = lazy(() => import("./MediaEditor"));
+const Painting = lazy(() => import("./PaintingPage"));
 const defaults = {
+  painting: { strokes: [] },
   design: { bg: "#f6f1e7", w: 800, h: 500, shapes: [] },
   "3d": { bg: "#1b1b22", objects: [], light: 1.6, ground: true },
   image: {
@@ -113,13 +120,13 @@ function StudioDocument({
   const checkpointKey = `cs-checkpoint:${user.id}:${kind}:${id ?? "new"}`;
   const [checkpointMessage, setCheckpointMessage] = useState("");
 
-  const [draft, setDraft] = useState<Draft>({
+  const [draft, setDraft] = useState<Draft>(() => ({
     title: t(L("Без названия", "Untitled", "Атаусыз")),
     description: "",
     content: kind === "notes" ? "" : JSON.stringify(defaults[kind]),
     version: 1,
     id,
-  });
+  }));
   const [ready, setReady] = useState(!id),
     [error, setError] = useState(""),
     [recovery, setRecovery] = useState<Draft | null>(null),
@@ -211,6 +218,19 @@ function StudioDocument({
         JSON.parse(localStorage.getItem(key) ?? "null"),
       );
       if (r.success && validDocument(kind, r.data.content)) setRecovery(r.data);
+      else if (!id && kind === "painting") {
+        const strokes = JSON.parse(
+          localStorage.getItem(`cs-paint:${user.id}`) ?? "[]",
+        );
+        const content = JSON.stringify({ strokes });
+        if (
+          Array.isArray(strokes) &&
+          strokes.length &&
+          validDocument(kind, content)
+        ) {
+          setDraft((current) => ({ ...current, content }));
+        }
+      }
     } catch {}
     if (id) void load();
     else {
@@ -342,6 +362,8 @@ function StudioDocument({
       setError("");
       try {
         localStorage.removeItem(key);
+        if (kind === "painting" && !snapshot.id)
+          localStorage.removeItem(`cs-paint:${user.id}`);
       } catch {}
       if (!snapshot.id) {
         created.current = p.id;
@@ -428,7 +450,9 @@ function StudioDocument({
           ? L("Фото-студия", "Photo studio", "Фото студия")
           : kind === "video"
             ? L("Видеомонтаж", "Video editing", "Бейнемонтаж")
-            : L("Заметки", "Notes", "Жазбалар"),
+            : kind === "painting"
+              ? L("Студия рисования", "Painting studio", "Сурет салу студиясы")
+              : L("Заметки", "Notes", "Жазбалар"),
   );
   const status = saving
     ? t(L("Сохраняем…", "Saving…", "Сақталуда…"))
@@ -804,6 +828,11 @@ function StudioDocument({
                 <Design value={parsedDocument} onChange={update} />
               ) : kind === "3d" ? (
                 <Model value={parsedDocument} onChange={update} />
+              ) : kind === "painting" ? (
+                <Painting
+                  value={parsedDocument as PaintingDocument}
+                  onChange={update}
+                />
               ) : kind === "notes" ? (
                 <textarea
                   className="studio-notes"

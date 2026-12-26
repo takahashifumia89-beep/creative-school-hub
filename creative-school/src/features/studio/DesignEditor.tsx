@@ -1316,68 +1316,113 @@ export function DesignEditor({
         >
           {t(L("Разгруппировать", "Ungroup", "Топтан шығару"))}
         </button>
-        <button className={button} onClick={() => template("poster")}>
-          {t(L("Шаблон: постер", "Template: poster", "Үлгі: постер"))}
-        </button>
-        <button className={button} onClick={() => template("card")}>
-          {t(L("Шаблон: визитка", "Template: card", "Үлгі: визитка"))}
-        </button>
-        <button
-          className={button}
-          onClick={() => {
-            commit(buildSpark(briefConfig("identity", lang)));
-            setIds([]);
-          }}
-        >
-          {t(L("Шаблон: обложка", "Template: cover", "Үлгі: мұқаба"))}
-        </button>
+        <details className="dw-menu">
+          <summary className={button}>
+            {t(L("Шаблоны", "Templates", "Үлгілер"))}
+          </summary>
+          <div>
+            <button className={button} onClick={() => template("poster")}>
+              {t(L("Постер", "Poster", "Постер"))}
+            </button>
+            <button className={button} onClick={() => template("card")}>
+              {t(L("Визитка", "Business card", "Визитка"))}
+            </button>
+            <button
+              className={button}
+              onClick={() => {
+                commit(buildSpark(briefConfig("identity", lang)));
+                setIds([]);
+              }}
+            >
+              {t(L("Обложка", "Cover", "Мұқаба"))}
+            </button>
+          </div>
+        </details>
+        <details className="dw-menu">
+          <summary className={button}>
+            {t(L("Формат", "Format", "Пішім"))}
+          </summary>
+          <div>
+            {(
+              [
+                [L("Пост 1:1", "Square 1:1", "Шаршы 1:1"), 1080, 1080],
+                [L("История 9:16", "Story 9:16", "Хикая 9:16"), 1080, 1920],
+                [L("Экран 16:9", "Screen 16:9", "Экран 16:9"), 1920, 1080],
+                [L("Лист A4", "A4 sheet", "A4 парағы"), 794, 1123],
+              ] as const
+            ).map(([label, w, h]) => (
+              <button
+                key={w + "×" + h}
+                className={button}
+                onClick={() => {
+                  const oldW = doc.w ?? 800,
+                    oldH = doc.h ?? 500;
+                  commit({
+                    ...doc,
+                    w,
+                    h,
+                    shapes: doc.shapes.map((shape) => ({
+                      ...shape,
+                      x: shape.x + Math.round((w - oldW) / 2),
+                      y: shape.y + Math.round((h - oldH) / 2),
+                    })),
+                  });
+                }}
+              >
+                {t(label)}
+              </button>
+            ))}
+          </div>
+        </details>
         <span className="dw-spacer" />
-        <label className="dw-check">
-          <input
-            type="checkbox"
-            checked={transparent}
-            onChange={(e) => setTransparent(e.target.checked)}
-          />
-          {t(L("Без фона", "Transparent", "Фонсыз"))}
-        </label>
-        <select
-          className="dw-input dw-select"
-          aria-label={t(L("Масштаб PNG", "PNG scale", "PNG масштабы"))}
-          value={exportScale}
-          onChange={(e) => setExportScale(+e.target.value)}
-        >
-          {[1, 2, 4].map((n) => (
-            <option value={n} key={n}>
-              {n}× PNG
-            </option>
-          ))}
-        </select>
-        <button
-          className={button}
-          onClick={() => void exportPng()}
-          disabled={exporting}
-        >
-          <Download size={14} />
-          {exporting ? "…" : "PNG"}
-        </button>
-        <button
-          className={button}
-          onClick={() => download("design.svg", serialize(), "image/svg+xml")}
-        >
-          <Download size={14} />
-          SVG
-        </button>
+        <details className="dw-menu dw-menu-end">
+          <summary className={button}>
+            <Download size={14} />
+            {t(L("Экспорт", "Export", "Экспорт"))}
+          </summary>
+          <div>
+            <label className="dw-check">
+              <input
+                type="checkbox"
+                checked={transparent}
+                onChange={(e) => setTransparent(e.target.checked)}
+              />
+              {t(L("Без фона", "Transparent", "Фонсыз"))}
+            </label>
+            <select
+              className="dw-input dw-select"
+              aria-label={t(L("Масштаб PNG", "PNG scale", "PNG масштабы"))}
+              value={exportScale}
+              onChange={(e) => setExportScale(+e.target.value)}
+            >
+              {[1, 2, 4].map((n) => (
+                <option value={n} key={n}>
+                  {n}× PNG
+                </option>
+              ))}
+            </select>
+            <button
+              className={button}
+              onClick={() => void exportPng()}
+              disabled={exporting}
+            >
+              <Download size={14} />
+              {exporting ? "…" : "PNG"}
+            </button>
+            <button
+              className={button}
+              onClick={() =>
+                download("design.svg", serialize(), "image/svg+xml")
+              }
+            >
+              <Download size={14} />
+              SVG
+            </button>
+          </div>
+        </details>
       </div>
       <details className="dw-shape-library">
-        <summary>
-          {t(
-            L(
-              "Фигуры — добавить элемент",
-              "Shapes — add an element",
-              "Пішіндер — элемент қосу",
-            ),
-          )}
-        </summary>
+        <summary>{t(L("Фигуры", "Shapes", "Пішіндер"))}</summary>
         <input
           className="dw-input"
           type="search"

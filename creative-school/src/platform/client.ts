@@ -154,7 +154,7 @@ export type Project = {
   owner_id: string;
   title: string;
   description: string;
-  kind: "design" | "3d" | "image" | "video" | "notes";
+  kind: import("./schema").ProjectKind;
   content: string | null;
   version: number;
   status: string;

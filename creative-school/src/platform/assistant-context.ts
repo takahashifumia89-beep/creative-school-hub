@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   designSchema,
   imageSchema,
+  paintingSchema,
   sceneSchema,
   videoSchema,
   kinds,
@@ -101,6 +102,13 @@ export function summarizeStudioProject(
           })),
           vertexCount: o.vertices ? o.vertices.length / 3 : undefined,
         })),
+      };
+    } else if (kind === "painting") {
+      const doc = paintingSchema.parse(raw);
+      summary = {
+        paper: doc.paper,
+        strokeCount: doc.strokes.length,
+        tools: [...new Set(doc.strokes.map((stroke) => stroke.tool))],
       };
     } else if (kind === "image") {
       const {

@@ -24,7 +24,7 @@ export type Project = {
   visibility: "private" | "unlisted" | "public";
   cover_url: string | null;
   category: string | null;
-  kind: "notes" | "design" | "3d" | "image" | "video";
+  kind: import("../platform/schema").ProjectKind;
   version: number;
   created_at: string;
   updated_at: string;

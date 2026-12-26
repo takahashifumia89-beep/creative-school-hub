@@ -28,6 +28,7 @@ export function ProjectTile({
       image: Camera,
       video: Clapperboard,
       notes: FileText,
+      painting: Palette,
     }[p.kind],
     href = publicLink ? `/p/${p.id}` : projectHref(p);
   const date = new Date(p.updated_at),

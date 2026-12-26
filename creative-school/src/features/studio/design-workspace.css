@@ -450,3 +450,29 @@
   min-height: 76px;
   font-size: 11px;
 }
+
+.design-workbench .dw-menu {
+  position: relative;
+}
+.design-workbench .dw-menu summary {
+  cursor: pointer;
+  list-style: none;
+}
+.design-workbench .dw-menu > div {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-start: 0;
+  padding: 8px;
+  display: grid;
+  gap: 4px;
+  min-width: 148px;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  box-shadow: 0 8px 24px #19191824;
+}
+.design-workbench .dw-menu-end > div {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}

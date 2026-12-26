@@ -1,8 +1,42 @@
 {
   "name": "creative-school-hub-desktop",
   "productName": "Creative School Hub",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "main": "main.cjs",
-  "description": "Desktop client for Creative School Hub"
+  "description": "Desktop client for Creative School Hub",
+  "author": "Creative School Hub",
+  "build": {
+    "appId": "dev.workers.creativeschoolhub.desktop",
+    "electronVersion": "45.8.2",
+    "directories": {
+      "output": "../work/desktop-installers"
+    },
+    "files": [
+      "*.cjs",
+      "setup.html",
+      "setup.js",
+      "icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Creative-School-Hub-Windows-x64-Setup.exe",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true
+    }
+  }
 }

@@ -56,6 +56,23 @@ test("signed-in landing, Spark navigation, web courses and painting work togethe
   const item = page.waitForEvent("download");
   await page.getByRole("button", { name: "PNG", exact: true }).click();
   expect((await item).suggestedFilename()).toBe("painting.png");
+  await page.locator("#studio-document-title").fill("Рисунок для портфолио");
+  await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await expect(page).toHaveURL(/\/studio\/painting\?project=/);
+  const paintingUrl = page.url();
+  await page.goto("/projects");
+  await page.getByRole("link", { name: /Рисунок для портфолио/ }).click();
+  await expect(page).toHaveURL(paintingUrl);
+  await expect
+    .poll(() =>
+      canvas.evaluate((node: HTMLCanvasElement) => {
+        const rgba = node
+          .getContext("2d")!
+          .getImageData(0, 0, node.width, node.height).data;
+        return rgba.some((channel, i) => i % 4 === 3 && channel > 0);
+      }),
+    )
+    .toBe(true);
   await page.route("**/api/assistant", (route) =>
     route.fulfill({
       json:
