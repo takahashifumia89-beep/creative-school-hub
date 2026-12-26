@@ -59,9 +59,12 @@ test("signed-in landing, Spark navigation, web courses and painting work togethe
   await page.locator("#studio-document-title").fill("Рисунок для портфолио");
   await page.getByRole("button", { name: "Сохранить", exact: true }).click();
   await expect(page).toHaveURL(/\/studio\/painting\?project=/);
+  await expect(page.locator(".studio-save-status")).toHaveText("Сохранено");
   const paintingUrl = page.url();
   await page.goto("/projects");
-  await page.getByRole("link", { name: /Рисунок для портфолио/ }).click();
+  await page
+    .getByRole("link", { name: "Рисунок для портфолио", exact: true })
+    .click();
   await expect(page).toHaveURL(paintingUrl);
   await expect
     .poll(() =>
