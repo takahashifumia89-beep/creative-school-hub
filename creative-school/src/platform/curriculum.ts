@@ -1,3 +1,4 @@
+import { designCourses } from "./design-courses";
 import { lessonMaterials } from "./lesson-materials";
 export type Text3 = readonly [string, string, string];
 export type Question = {
@@ -2137,6 +2138,7 @@ export const curriculum: Course[] = [
     ],
   },
 ];
+curriculum.push(...designCourses);
 for (const course of curriculum)
   for (const lesson of course.lessons) {
     const material = lessonMaterials[lesson.id];

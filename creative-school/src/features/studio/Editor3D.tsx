@@ -1047,6 +1047,30 @@ export function Editor3D({
             )}
           </div>
           <div className="model-scene-options">
+            <div
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label={t(
+                L("Освещение сцены", "Scene lighting", "Сахна жарығы"),
+              )}
+            >
+              <button
+                className={btn}
+                onClick={() =>
+                  commit({ ...current.current, bg: "#ebe5db", light: 2.3 })
+                }
+              >
+                {t(L("Светлая студия", "Light studio", "Жарық студия"))}
+              </button>
+              <button
+                className={btn}
+                onClick={() =>
+                  commit({ ...current.current, bg: "#222334", light: 1.25 })
+                }
+              >
+                {t(L("Тёмная студия", "Dark studio", "Қараңғы студия"))}
+              </button>
+            </div>
             <label>
               {t(L("Фон сцены", "Scene background", "Сахна фоны"))}
               <input

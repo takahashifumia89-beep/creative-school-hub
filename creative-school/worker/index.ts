@@ -222,8 +222,6 @@ async function bodyOf(req: Request): Promise<Row> {
     throw new Error("INVALID_JSON");
   return parsed;
 }
-const projectCols =
-  "id,owner_id,title,description,status,visibility,cover_url,category,kind,version,created_at,updated_at";
 function designPreview(project: { kind: string; content: string | null }) {
   if (project.kind !== "design" || !project.content) return null;
   try {
@@ -397,13 +395,12 @@ async function route(req: Request, env: Env): Promise<Response> {
         .bind(publicMatch[2])
         .first();
       if (!p) return fail("NOT_FOUND", 404);
-      const columns =
-        url.searchParams.get("view") === "gallery"
-          ? projectCols
-          : projectCols + ",content";
+      const gallery = url.searchParams.get("view") === "gallery";
       const projects = await db
         .prepare(
-          `SELECT ${columns} FROM projects WHERE owner_id=? AND status='published' AND visibility='public' ORDER BY updated_at DESC,id LIMIT 24 OFFSET ?`,
+          gallery
+            ? "SELECT id,owner_id,title,description,status,visibility,cover_url,category,kind,version,created_at,updated_at FROM projects WHERE owner_id=? AND status='published' AND visibility='public' ORDER BY updated_at DESC,id LIMIT 24 OFFSET ?"
+            : "SELECT id,owner_id,title,description,status,visibility,cover_url,category,kind,version,created_at,updated_at,content FROM projects WHERE owner_id=? AND status='published' AND visibility='public' ORDER BY updated_at DESC,id LIMIT 24 OFFSET ?",
         )
         .bind(
           publicMatch[2],
@@ -430,7 +427,7 @@ async function route(req: Request, env: Env): Promise<Response> {
     }
     const p = await db
       .prepare(
-        `SELECT ${projectCols},content FROM projects WHERE id=? AND status='published' AND visibility IN ('public','unlisted')`,
+        "SELECT id,owner_id,title,description,status,visibility,cover_url,category,kind,version,created_at,updated_at,content FROM projects WHERE id=? AND status='published' AND visibility IN ('public','unlisted')",
       )
       .bind(publicMatch[2])
       .first();
@@ -620,7 +617,7 @@ async function route(req: Request, env: Env): Promise<Response> {
     const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0);
     const r = await db
       .prepare(
-        `SELECT ${projectCols},content FROM projects WHERE owner_id=? ORDER BY updated_at DESC LIMIT 24 OFFSET ?`,
+        "SELECT id,owner_id,title,description,status,visibility,cover_url,category,kind,version,created_at,updated_at,content FROM projects WHERE owner_id=? ORDER BY updated_at DESC LIMIT 24 OFFSET ?",
       )
       .bind(uid, offset)
       .all();
@@ -802,22 +799,24 @@ async function route(req: Request, env: Env): Promise<Response> {
       return json({ recovery });
     }
     if (path === "/api/security/export") {
-      const [p, x, l, offers, orders] = await Promise.all(
-        [
-          "projects",
-          "xp_events",
-          "lesson_progress",
-          "service_offers",
-          "service_orders",
-        ].map((table) =>
-          db
-            .prepare(
-              `SELECT * FROM ${table} WHERE ${table === "projects" ? "owner_id" : table === "service_offers" ? "seller_id" : table === "service_orders" ? "buyer_id=? OR seller_id" : "user_id"}=?`,
-            )
-            .bind(...(table === "service_orders" ? [uid, uid] : [uid]))
-            .all(),
-        ),
-      );
+      const [p, x, l, offers, orders] = await Promise.all([
+        db.prepare("SELECT * FROM projects WHERE owner_id=?").bind(uid).all(),
+        db.prepare("SELECT * FROM xp_events WHERE user_id=?").bind(uid).all(),
+        db
+          .prepare("SELECT * FROM lesson_progress WHERE user_id=?")
+          .bind(uid)
+          .all(),
+        db
+          .prepare("SELECT * FROM service_offers WHERE seller_id=?")
+          .bind(uid)
+          .all(),
+        db
+          .prepare(
+            "SELECT * FROM service_orders WHERE buyer_id=? OR seller_id=?",
+          )
+          .bind(uid, uid)
+          .all(),
+      ]);
       return json({
         user: publicUser(user),
         projects: p.results,
@@ -863,7 +862,11 @@ async function route(req: Request, env: Env): Promise<Response> {
 }
 export default {
   async fetch(req: Request, env: Env) {
-    if (req.method === "GET" && new URL(req.url).pathname === "/api/frontend-preview") return frontendPreview();
+    if (
+      req.method === "GET" &&
+      new URL(req.url).pathname === "/api/frontend-preview"
+    )
+      return frontendPreview();
     try {
       await ensureSchema(env.DB);
       return await route(req, env);

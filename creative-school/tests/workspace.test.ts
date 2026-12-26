@@ -29,7 +29,7 @@ test("lightweight course catalog matches curriculum without shipping tests or an
       })),
     })),
   );
-  assert.ok(JSON.stringify(courseIndex).length < 6000);
+  assert.ok(JSON.stringify(courseIndex).length < 16000);
   assert.equal(
     nextLesson([], "missing")?.lesson.id,
     curriculum[0].lessons[0].id,

@@ -1,3 +1,5 @@
+import { safeReturnPath } from "@/platform/navigation";
+import { FloatingAssistant } from "@/platform/FloatingAssistant";
 import { InstallAppButton } from "@/platform/install-app";
 import { SessionProvider, useSession } from "@/platform/session";
 import { PageLoading } from "@/platform/PageLoading";
@@ -17,7 +19,7 @@ import {
 import "@/platform/experience.css";
 import { useCopy } from "@/platform/copy";
 import { type ReactNode, useRef, useEffect, useState } from "react";
-import { Link, Route, Switch, useLocation } from "wouter";
+import { Link, Redirect, Route, Switch, useLocation } from "wouter";
 import { ErrorBoundary } from "@/components/error-boundary";
 import {
   CircleCheck,
@@ -61,6 +63,7 @@ const Settings = lazy(() =>
   PublicPage = lazy(() =>
     import("@/platform/Pages").then((m) => ({ default: m.PublicPage })),
   );
+const PaintingPage = lazy(() => import("@/platform/PaintingPage"));
 const SparkPage = lazy(loadSpark),
   ProgrammingPage = lazy(loadProgramming),
   LearningPage = lazy(loadLearning),
@@ -110,6 +113,7 @@ const navGroups = [
     label: "Студии",
     items: [
       { href: "/studio/design", label: "Дизайн-студия", icon: Palette },
+      { href: "/studio/painting", label: "Рисование", icon: Palette },
       { href: "/studio/3d", label: "3D-студия", icon: Box },
       { href: "/studio/image", label: "Фото-студия", icon: Camera },
       { href: "/studio/video", label: "Видеомонтаж", icon: Clapperboard },
@@ -404,7 +408,9 @@ function AppShell({
         id="workspace-content"
         inert={!desktop && open ? true : undefined}
         data-workspace-main
-        className={desktopMenu ? "min-h-[100dvh] lg:pl-[244px]" : "min-h-[100dvh]"}
+        className={
+          desktopMenu ? "min-h-[100dvh] lg:pl-[244px]" : "min-h-[100dvh]"
+        }
       >
         <header
           data-workspace-header
@@ -415,8 +421,12 @@ function AppShell({
             aria-controls="workspace-menu"
             aria-expanded={desktop ? desktopMenu : open}
             data-testid="button-open-sidebar"
-            onClick={() => desktop ? setDesktopMenu(value => !value) : setOpen(true)}
-            aria-label={tx((desktop ? desktopMenu : open) ? "Закрыть меню" : "Открыть меню")}
+            onClick={() =>
+              desktop ? setDesktopMenu((value) => !value) : setOpen(true)
+            }
+            aria-label={tx(
+              (desktop ? desktopMenu : open) ? "Закрыть меню" : "Открыть меню",
+            )}
             className="rounded-md p-2 text-muted-foreground hover:bg-muted"
           >
             <Menu size={19} />
@@ -557,9 +567,10 @@ function App() {
     if (toastTimer.current) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(""), 3500);
   };
+  const { user } = useSession();
   const publicRoute =
     location === "/" ||
-    location === "/spark" ||
+    (location === "/spark" && !user) ||
     location === "/auth" ||
     location.startsWith("/u/") ||
     location.startsWith("/p/");
@@ -570,25 +581,43 @@ function App() {
           <Route path="/">
             {() => <LandingPage onTheme={toggleTheme} isDark={isDark} />}
           </Route>
-          <Route path="/programming"><ProgrammingPage /></Route>
+          <Route path="/programming">
+            <ProgrammingPage />
+          </Route>
           <Route path="/spark">
             {() => (
               <>
-                <header className="spark-public-header">
-                  <Logo />
-                  <div>
-                    <Link href="/dashboard" className="spark-workspace-link">
-                      {tx("Обзор")}
-                    </Link>
-                    <LanguageSwitcher />
-                    <ThemeToggle isDark={isDark} onToggle={toggleTheme} />
-                  </div>
-                </header>
+                {!user && (
+                  <header className="spark-public-header">
+                    <Logo />
+                    <div>
+                      <Link href="/dashboard" className="spark-workspace-link">
+                        {tx("Обзор")}
+                      </Link>
+                      <LanguageSwitcher />
+                      <ThemeToggle isDark={isDark} onToggle={toggleTheme} />
+                    </div>
+                  </header>
+                )}
                 <SparkPage />
               </>
             )}
           </Route>
-          <Route path="/auth">{() => <AuthPage onToast={notify} />}</Route>
+          <Route path="/auth">
+            {() =>
+              user &&
+              !new URLSearchParams(window.location.search).has("mode") ? (
+                <Redirect
+                  to={safeReturnPath(
+                    new URLSearchParams(window.location.search).get("next"),
+                  )}
+                  replace
+                />
+              ) : (
+                <AuthPage onToast={notify} />
+              )
+            }
+          </Route>
           <Route path="/onboarding">
             {() => <OnboardingPage onToast={notify} />}
           </Route>
@@ -666,6 +695,9 @@ function App() {
               <WithUser>{(user) => <LearningPage user={user} />}</WithUser>
             )}
           </Route>
+          <Route path="/studio/painting">
+            <PaintingPage />
+          </Route>
           <Route path="/studio/design">
             {() => (
               <WithUser>
@@ -741,6 +773,9 @@ function App() {
             onSearch={showSearch}
           >
             {content}
+            {!/^\/studio\/(design|3d|image|video|notes)$/.test(location) && (
+              <FloatingAssistant />
+            )}
           </AppShell>
         </AuthGate>
       )}

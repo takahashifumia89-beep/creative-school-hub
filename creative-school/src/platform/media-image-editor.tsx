@@ -589,6 +589,57 @@ export default function ImageWorkbench({
         </div>
         <aside className="media-inspector">
           <h3>{t(L("Композиция", "Composition", "Композиция"))}</h3>
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label={t(
+              L("Обработка в один клик", "Quick looks", "Жылдам өңдеу"),
+            )}
+          >
+            <button
+              disabled={!source}
+              onClick={() =>
+                history.commit({
+                  ...value,
+                  brightness: 100,
+                  contrast: 100,
+                  saturation: 100,
+                  grayscale: false,
+                })
+              }
+            >
+              {t(L("Нейтрально", "Neutral", "Бейтарап"))}
+            </button>
+            <button
+              disabled={!source}
+              onClick={() =>
+                history.commit({
+                  ...value,
+                  brightness: 108,
+                  contrast: 118,
+                  saturation: 88,
+                  grayscale: false,
+                })
+              }
+            >
+              {t(L("Мягкий цвет", "Soft color", "Жұмсақ түс"))}
+            </button>
+            <button
+              disabled={!source}
+              onClick={() =>
+                history.commit({
+                  ...value,
+                  brightness: 104,
+                  contrast: 130,
+                  saturation: 100,
+                  grayscale: true,
+                })
+              }
+            >
+              {t(L("Монохром", "Monochrome", "Монохром"))}
+            </button>
+          </div>
+
           <label>
             {t(L("Кадрирование по центру", "Center crop", "Ортасынан қию"))}
             <select

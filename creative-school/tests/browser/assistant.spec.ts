@@ -198,7 +198,7 @@ test("failed or stopped AI requests retain the question without an automatic ret
   expect(calls).toBe(2);
 });
 
-test("assistant stays outside the editor and new figures persist with editable star points", async ({
+test("assistant opens from a floating launcher and new figures persist with editable star points", async ({
   page,
   request,
 }) => {
@@ -209,10 +209,8 @@ test("assistant stays outside the editor and new figures persist with editable s
   await page.goto("/studio/design");
   await page.getByRole("button", { name: "ИИ-помощник", exact: true }).click();
   const helper = page.locator("#studio-assistant-panel");
-  const editor = page.locator(".studio-editor-frame");
-  const a = await helper.boundingBox(),
-    b = await editor.boundingBox();
-  expect(a!.y + a!.height).toBeLessThanOrEqual(b!.y);
+  await expect(helper).toBeVisible();
+  await expect(page.locator(".cs-floater")).toHaveCSS("position", "fixed");
   await helper.getByRole("button", { name: "Закрыть помощника" }).click();
   await page.locator(".dw-shape-library summary").click();
   await page.getByRole("button", { name: "Звезда", exact: true }).click();

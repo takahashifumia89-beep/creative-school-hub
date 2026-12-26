@@ -1,3 +1,4 @@
+import { buildSpark, briefConfig } from "@/platform/spark";
 import { CommandHistory } from "@/engine/history";
 import { useRafPointer, type PointerSample } from "@/platform/raf-pointer";
 import { createContext, useContext } from "react";
@@ -1320,6 +1321,15 @@ export function DesignEditor({
         </button>
         <button className={button} onClick={() => template("card")}>
           {t(L("Шаблон: визитка", "Template: card", "Үлгі: визитка"))}
+        </button>
+        <button
+          className={button}
+          onClick={() => {
+            commit(buildSpark(briefConfig("identity", lang)));
+            setIds([]);
+          }}
+        >
+          {t(L("Шаблон: обложка", "Template: cover", "Үлгі: мұқаба"))}
         </button>
         <span className="dw-spacer" />
         <label className="dw-check">

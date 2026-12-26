@@ -18,6 +18,12 @@ export function EditorLauncher() {
           ),
         },
         {
+          kind: "painting",
+          icon: Palette,
+          title: L("Рисование", "Painting", "Сурет салу"),
+          text: L("Кисть, фигуры и экспорт PNG", "Brush, shapes and PNG export", "Қылқалам, пішіндер және PNG экспорты"),
+        },
+        {
           kind: "3d",
           icon: Box,
           title: L("3D-моделирование", "3D modeling", "3D модельдеу"),
