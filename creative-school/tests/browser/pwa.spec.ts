@@ -17,7 +17,10 @@ test("desktop app manifest is installable and offline navigation shows a notice"
   const { installabilityErrors } = await cdp.send(
     "Page.getInstallabilityErrors",
   );
-  expect(installabilityErrors).toEqual([]);
+  // Playwright uses a private context, where Chromium suppresses installation.
+  expect(
+    installabilityErrors.filter((error) => error.errorId !== "in-incognito"),
+  ).toEqual([]);
   await context.setOffline(true);
   await page.goto("/dashboard");
   await expect(
