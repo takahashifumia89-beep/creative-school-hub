@@ -65,7 +65,7 @@ export function LandingPage({
               >
                 Mac · Intel
               </a>
-              <InstallAppButton />
+              <InstallAppButton showLabel />
               <details className="rounded-lg p-2">
                 <summary className="cursor-pointer font-medium">
                   Android / iPhone
