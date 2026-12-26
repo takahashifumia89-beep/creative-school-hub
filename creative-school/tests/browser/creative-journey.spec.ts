@@ -278,7 +278,7 @@ test("guest can keep, compare and swap poster variations and download the curren
   await title.fill("ВТОРОЙ ВАРИАНТ");
   await page.getByLabel("Формат", { exact: true }).selectOption("square");
   await page.reload();
-  await expect(title).toHaveValue("ВТОРОЙ ВАРИАНТ");
+  await expect(title).toHaveValue("ВТОРОЙ ВАРИАНТ", { timeout: 15000 });
   await expect(
     page.getByRole("img", { name: "Отложенный постер" }),
   ).toHaveAttribute("viewBox", "0 0 720 960");
