@@ -24,6 +24,7 @@ export const kindLabels: Record<Project["kind"], Localized> = {
   image: ["Фотография", "Photo", "Фотосурет"],
   video: ["Видео", "Video", "Бейне"],
   notes: ["Заметки", "Notes", "Жазбалар"],
+  painting: ["Рисование", "Painting", "Сурет салу"],
 };
 export const projectHref = (p: Pick<Project, "id" | "kind">) =>
   `/studio/${p.kind}?project=${encodeURIComponent(p.id)}`;

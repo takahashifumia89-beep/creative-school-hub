@@ -31,6 +31,7 @@ const galleryIcons = {
   image: Camera,
   video: Clapperboard,
   notes: FileText,
+  painting: Palette,
 };
 
 export function Preview({ project: p }: { project: Project }) {

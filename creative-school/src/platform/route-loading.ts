@@ -1,4 +1,5 @@
-export const loadProgramming = () => import("@/features/programming/ProgrammingPage");
+export const loadProgramming = () =>
+  import("@/features/programming/ProgrammingPage");
 export const loadSpark = () => import("./SparkPage");
 export const loadDashboard = () => import("@/features/dashboard/DashboardPage");
 export const loadProjects = () => import("@/features/projects/ProjectsPage");
@@ -35,7 +36,9 @@ export function prefetchRoute(path: string) {
         ? import("@/features/studio/Editor3D")
         : path.startsWith("/studio/design")
           ? import("@/features/studio/DesignEditor")
-          : import("./MediaEditor"),
+          : path.startsWith("/studio/painting")
+            ? import("./PaintingPage")
+            : import("./MediaEditor"),
     ]);
   void promise?.catch(() => started.delete(path));
 }

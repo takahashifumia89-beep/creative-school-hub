@@ -63,7 +63,6 @@ const Settings = lazy(() =>
   PublicPage = lazy(() =>
     import("@/platform/Pages").then((m) => ({ default: m.PublicPage })),
   );
-const PaintingPage = lazy(() => import("@/platform/PaintingPage"));
 const SparkPage = lazy(loadSpark),
   ProgrammingPage = lazy(loadProgramming),
   LearningPage = lazy(loadLearning),
@@ -696,7 +695,11 @@ function App() {
             )}
           </Route>
           <Route path="/studio/painting">
-            <PaintingPage />
+            <WithUser>
+              {(user) => (
+                <StudioPage key="painting" user={user} kind="painting" />
+              )}
+            </WithUser>
           </Route>
           <Route path="/studio/design">
             {() => (
@@ -773,9 +776,9 @@ function App() {
             onSearch={showSearch}
           >
             {content}
-            {!/^\/studio\/(design|3d|image|video|notes)$/.test(location) && (
-              <FloatingAssistant />
-            )}
+            {!/^\/studio\/(design|3d|image|video|notes|painting)$/.test(
+              location,
+            ) && <FloatingAssistant />}
           </AppShell>
         </AuthGate>
       )}

@@ -1230,6 +1230,31 @@ export default function VideoWorkbench({
             <button disabled={disabled} onClick={() => seek(0)} title="Home">
               ↤
             </button>
+            {([-1, 1] as const).map((direction) => (
+              <button
+                key={direction}
+                disabled={disabled || !total}
+                onClick={() => {
+                  const fps = value.fps ?? 30;
+                  seek(
+                    Math.min(
+                      total,
+                      Math.max(
+                        0,
+                        (Math.round(playhead * fps) + direction) / fps,
+                      ),
+                    ),
+                  );
+                }}
+                aria-label={t(
+                  direction < 0
+                    ? L("Предыдущий кадр", "Previous frame", "Алдыңғы кадр")
+                    : L("Следующий кадр", "Next frame", "Келесі кадр"),
+                )}
+              >
+                {direction < 0 ? "‹▏" : "▏›"}
+              </button>
+            ))}
             <button
               disabled={disabled || playing}
               onClick={() =>

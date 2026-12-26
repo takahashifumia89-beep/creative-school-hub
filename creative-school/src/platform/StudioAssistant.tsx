@@ -147,6 +147,7 @@ const prompts: Record<ProjectKind, { label: Localized; text: Localized }[]> = {
       ),
     },
   ],
+  painting: [],
   notes: [
     {
       label: L("Творческий бриф", "Creative brief", "Шығармашылық бриф"),
@@ -198,6 +199,10 @@ const courses: Record<ProjectKind, { href: string; label: Localized }> = {
       "Video editing lessons",
       "Бейнемонтаж сабақтары",
     ),
+  },
+  painting: {
+    href: "/learn/visual-basics",
+    label: L("Уроки дизайна", "Design lessons", "Дизайн сабақтары"),
   },
   notes: {
     href: "/learn/art-direction",

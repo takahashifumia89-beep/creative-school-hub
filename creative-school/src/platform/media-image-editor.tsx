@@ -629,6 +629,34 @@ export default function ImageWorkbench({
               onClick={() =>
                 history.commit({
                   ...value,
+                  temperature: 24,
+                  tint: 3,
+                  saturation: 92,
+                  grayscale: false,
+                })
+              }
+            >
+              {t(L("Тёплая плёнка", "Warm film", "Жылы пленка"))}
+            </button>
+            <button
+              disabled={!source}
+              onClick={() =>
+                history.commit({
+                  ...value,
+                  temperature: -18,
+                  tint: -3,
+                  saturation: 82,
+                  grayscale: false,
+                })
+              }
+            >
+              {t(L("Холодный свет", "Cool light", "Салқын жарық"))}
+            </button>
+            <button
+              disabled={!source}
+              onClick={() =>
+                history.commit({
+                  ...value,
                   brightness: 104,
                   contrast: 130,
                   saturation: 100,

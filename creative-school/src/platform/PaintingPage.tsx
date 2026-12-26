@@ -9,15 +9,11 @@ import {
 } from "lucide-react";
 import { download } from "./client";
 import { L, useLocale } from "./locale";
-import { useSession } from "./session";
+import type { PaintingDocument } from "./schema";
+import "./painting.css";
 
 type Point = { x: number; y: number; pressure: number };
-type Stroke = {
-  tool: "brush" | "eraser" | "line" | "ellipse";
-  color: string;
-  width: number;
-  points: Point[];
-};
+type Stroke = PaintingDocument["strokes"][number];
 const width = 1200,
   height = 800;
 const colors = [
@@ -28,34 +24,6 @@ const colors = [
   "#d14845",
   "#25807b",
 ];
-function read(key: string): Stroke[] {
-  try {
-    const list = JSON.parse(localStorage.getItem(key) ?? "[]");
-    return Array.isArray(list)
-      ? list
-          .slice(0, 300)
-          .filter(
-            (s) =>
-              ["brush", "eraser", "line", "ellipse"].includes(s?.tool) &&
-              /^#[\da-f]{6}$/i.test(s.color) &&
-              s.width >= 1 &&
-              s.width <= 80 &&
-              Array.isArray(s.points) &&
-              s.points.length > 0 &&
-              s.points.length <= 700 &&
-              s.points.every(
-                (p: Point) =>
-                  Number.isFinite(p?.x) &&
-                  Number.isFinite(p?.y) &&
-                  p.pressure >= 0 &&
-                  p.pressure <= 1,
-              ),
-          )
-      : [];
-  } catch {
-    return [];
-  }
-}
 function paint(ctx: CanvasRenderingContext2D, stroke: Stroke) {
   const points = stroke.points,
     start = points[0],
@@ -65,6 +33,7 @@ function paint(ctx: CanvasRenderingContext2D, stroke: Stroke) {
     stroke.tool === "eraser" ? "destination-out" : "source-over";
   ctx.strokeStyle = ctx.fillStyle = stroke.color;
   ctx.lineWidth = stroke.width;
+  ctx.globalAlpha = stroke.opacity ?? 1;
   ctx.lineCap = ctx.lineJoin = "round";
   ctx.beginPath();
   if (stroke.tool === "ellipse") {
@@ -77,7 +46,19 @@ function paint(ctx: CanvasRenderingContext2D, stroke: Stroke) {
       0,
       Math.PI * 2,
     );
-    ctx.stroke();
+    if (stroke.filled) ctx.fill();
+    else ctx.stroke();
+  } else if (stroke.tool === "rectangle" || stroke.tool === "triangle") {
+    if (stroke.tool === "rectangle") {
+      ctx.rect(start.x, start.y, end.x - start.x, end.y - start.y);
+    } else {
+      ctx.moveTo((start.x + end.x) / 2, start.y);
+      ctx.lineTo(end.x, end.y);
+      ctx.lineTo(start.x, end.y);
+      ctx.closePath();
+    }
+    if (stroke.filled) ctx.fill();
+    else ctx.stroke();
   } else if (stroke.tool === "line") {
     ctx.moveTo(start.x, start.y);
     ctx.lineTo(end.x, end.y);
@@ -99,20 +80,25 @@ function paint(ctx: CanvasRenderingContext2D, stroke: Stroke) {
   ctx.restore();
 }
 
-export default function PaintingPage() {
-  const { user } = useSession();
-  return (
-    <Painting key={user?.id} storageKey={`cs-paint:${user?.id ?? "guest"}`} />
-  );
-}
-function Painting({ storageKey }: { storageKey: string }) {
+export default function Painting({
+  value,
+  onChange,
+}: {
+  value: PaintingDocument;
+  onChange: (doc: PaintingDocument) => void;
+}) {
   const { t } = useLocale();
-  const [strokes, setStrokes] = useState(() => read(storageKey));
-  const [redo, setRedo] = useState<Stroke[][]>([]);
-  const [undo, setUndo] = useState<Stroke[][]>([]);
+  const { strokes, paper } = value;
+  const [redo, setRedo] = useState<PaintingDocument[]>([]);
+  const [undo, setUndo] = useState<PaintingDocument[]>([]);
   const [tool, setTool] = useState<Stroke["tool"]>("brush");
   const [color, setColor] = useState(colors[0]);
   const [size, setSize] = useState(16);
+  const [opacity, setOpacity] = useState(100);
+  const [filled, setFilled] = useState(false);
+  const [grid, setGrid] = useState(false);
+  const [zoom, setZoom] = useState(100);
+  const [transparency, setTransparency] = useState(false);
   const [notice, setNotice] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
   const active = useRef<{ id: number; stroke: Stroke } | null>(null);
@@ -126,33 +112,63 @@ function Painting({ storageKey }: { storageKey: string }) {
   }
   useEffect(() => {
     draw();
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(strokes));
-      setNotice("");
-    } catch {
+    return () => cancelAnimationFrame(raf.current);
+  }, [strokes]);
+  function record(next: PaintingDocument) {
+    if (JSON.stringify(next).length > 200000) {
       setNotice(
         t(
           L(
-            "Не удалось сохранить черновик. Скачайте PNG.",
-            "Draft could not be saved. Download a PNG.",
-            "Нобай сақталмады. PNG жүктеп алыңыз.",
+            "Холст заполнен. Удалите несколько штрихов или экспортируйте PNG.",
+            "Canvas is full. Remove some strokes or export a PNG.",
+            "Кенеп толды. Штрихтарды азайтыңыз немесе PNG экспорттаңыз.",
           ),
         ),
       );
+      draw();
+      return;
     }
-    return () => cancelAnimationFrame(raf.current);
-  }, [strokes, storageKey, t]);
-  function record(next: Stroke[]) {
-    setUndo((items) => [...items.slice(-39), strokes]);
+    setNotice("");
+    setUndo((items) => [...items.slice(-39), value]);
     setRedo([]);
-    setStrokes(next);
+    onChange(next);
+  }
+  function undoChange() {
+    if (!undo.length || active.current) return;
+    setRedo([...redo, value]);
+    onChange(undo.at(-1)!);
+    setUndo(undo.slice(0, -1));
+    setNotice("");
+  }
+  function redoChange() {
+    if (!redo.length || active.current) return;
+    setUndo([...undo, value]);
+    onChange(redo.at(-1)!);
+    setRedo(redo.slice(0, -1));
+  }
+  function exportPng() {
+    if (!canvas.current) return;
+    const output = document.createElement("canvas");
+    output.width = width;
+    output.height = height;
+    const ctx = output.getContext("2d");
+    if (!ctx) return;
+    if (!transparency && paper) {
+      ctx.fillStyle = paper;
+      ctx.fillRect(0, 0, width, height);
+    }
+    ctx.drawImage(canvas.current, 0, 0);
+    output.toBlob((blob) => {
+      if (blob) download("painting.png", blob, "image/png");
+    });
   }
   function position(e: PointerEvent<HTMLCanvasElement>): Point {
     const r = e.currentTarget.getBoundingClientRect();
     return {
       x: Math.round((((e.clientX - r.left) * width) / r.width) * 10) / 10,
       y: Math.round((((e.clientY - r.top) * height) / r.height) * 10) / 10,
-      pressure: e.pointerType === "pen" ? e.pressure : 1,
+      pressure:
+        e.pointerType === "pen" ? Math.round(e.pressure * 100) / 100 : 1,
     };
   }
   const tools = [
@@ -160,22 +176,25 @@ function Painting({ storageKey }: { storageKey: string }) {
     ["eraser", L("Ластик", "Eraser", "Өшіргіш")],
     ["line", L("Линия", "Line", "Сызық")],
     ["ellipse", L("Эллипс", "Ellipse", "Эллипс")],
+    ["rectangle", L("Прямоугольник", "Rectangle", "Тіктөртбұрыш")],
+    ["triangle", L("Треугольник", "Triangle", "Үшбұрыш")],
   ] as const;
   return (
-    <section className="mx-auto max-w-6xl p-4 sm:p-8">
-      <h1 className="text-3xl font-semibold">
-        {t(L("Студия рисования", "Painting studio", "Сурет салу студиясы"))}
-      </h1>
-      <p className="my-3 text-sm text-muted-foreground">
-        {t(
-          L(
-            "Рисуйте мышью, пальцем или стилусом. Черновик хранится в этом браузере.",
-            "Draw with a mouse, finger, or pen. Your draft stays in this browser.",
-            "Тінтуірмен, саусақпен немесе стилуспен салыңыз. Нобай осы браузерде сақталады.",
-          ),
-        )}
-      </p>
-      <div className="flex flex-wrap items-center gap-2 my-4">
+    <section
+      className="painting-studio"
+      onKeyDown={(event) => {
+        if (
+          event.target instanceof HTMLInputElement ||
+          !(event.ctrlKey || event.metaKey) ||
+          event.key.toLowerCase() !== "z"
+        )
+          return;
+        event.preventDefault();
+        if (event.shiftKey) redoChange();
+        else undoChange();
+      }}
+    >
+      <div className="painting-tools">
         {tools.map(([value, label]) => (
           <button
             className="cs-action"
@@ -218,55 +237,117 @@ function Painting({ storageKey }: { storageKey: string }) {
           />
           <output>{size}</output>
         </label>
+        <details className="painting-options">
+          <summary>{t(L("Параметры", "Options", "Баптаулар"))}</summary>
+          <div>
+            <label>
+              {t(L("Прозрачность", "Opacity", "Мөлдірлік"))}
+              <input
+                type="range"
+                min="5"
+                max="100"
+                value={opacity}
+                onChange={(e) => setOpacity(Number(e.target.value))}
+              />
+              <output>{opacity}%</output>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={filled}
+                onChange={(e) => setFilled(e.target.checked)}
+              />
+              {t(L("Заливка фигур", "Fill shapes", "Пішінді бояу"))}
+            </label>
+            <label>
+              {t(L("Фон", "Paper", "Қағаз"))}
+              <input
+                type="color"
+                value={paper ?? "#ffffff"}
+                onChange={(e) => record({ ...value, paper: e.target.value })}
+              />
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={grid}
+                onChange={(e) => setGrid(e.target.checked)}
+              />
+              {t(L("Сетка", "Grid", "Тор"))}
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={transparency}
+                onChange={(e) => setTransparency(e.target.checked)}
+              />
+              {t(L("Прозрачный PNG", "Transparent PNG", "Мөлдір PNG"))}
+            </label>
+          </div>
+        </details>
       </div>
-      <canvas
-        ref={canvas}
-        width={width}
-        height={height}
-        className="block w-full touch-none rounded-xl bg-white cursor-crosshair"
-        aria-label={t(
-          L("Холст для рисования", "Painting canvas", "Сурет салу кенебі"),
-        )}
-        onPointerDown={(e) => {
-          if (e.button !== 0 || active.current || strokes.length >= 300) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          active.current = {
-            id: e.pointerId,
-            stroke: { tool, color, width: size, points: [position(e)] },
-          };
-          draw();
-        }}
-        onPointerMove={(e) => {
-          if (active.current?.id !== e.pointerId) return;
-          const s = active.current.stroke;
-          if (s.tool === "line" || s.tool === "ellipse")
-            s.points[1] = position(e);
-          else if (s.points.length < 700) s.points.push(position(e));
-          cancelAnimationFrame(raf.current);
-          raf.current = requestAnimationFrame(draw);
-        }}
-        onPointerUp={(e) => {
-          if (active.current?.id !== e.pointerId) return;
-          const s = active.current.stroke;
-          active.current = null;
-          record([...strokes, s]);
-        }}
-        onLostPointerCapture={() => {
-          if (active.current) {
-            active.current = null;
-            draw();
-          }
-        }}
-      />
-      <div className="my-4 flex flex-wrap gap-2">
+      <div className="painting-stage">
+        <div
+          className={`painting-paper ${grid ? "has-grid" : ""}`}
+          style={{ width: `${zoom}%`, backgroundColor: paper ?? "#fff" }}
+        >
+          <canvas
+            ref={canvas}
+            width={width}
+            height={height}
+            tabIndex={0}
+            className="block w-full touch-none cursor-crosshair"
+            aria-label={t(
+              L("Холст для рисования", "Painting canvas", "Сурет салу кенебі"),
+            )}
+            onPointerDown={(e) => {
+              if (e.button !== 0 || active.current || strokes.length >= 300)
+                return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              active.current = {
+                id: e.pointerId,
+                stroke: {
+                  tool,
+                  color,
+                  width: size,
+                  opacity: opacity / 100,
+                  filled,
+                  points: [position(e)],
+                },
+              };
+              draw();
+            }}
+            onPointerMove={(e) => {
+              if (active.current?.id !== e.pointerId) return;
+              const s = active.current.stroke;
+              if (s.tool !== "brush" && s.tool !== "eraser")
+                s.points[1] = position(e);
+              else if (s.points.length < 700) s.points.push(position(e));
+              cancelAnimationFrame(raf.current);
+              raf.current = requestAnimationFrame(draw);
+            }}
+            onPointerUp={(e) => {
+              if (active.current?.id !== e.pointerId) return;
+              const s = active.current.stroke;
+              active.current = null;
+              if (s.tool !== "brush" && s.tool !== "eraser")
+                s.points[1] = position(e);
+              record({ ...value, strokes: [...strokes, s] });
+            }}
+            onLostPointerCapture={() => {
+              if (active.current) {
+                active.current = null;
+                draw();
+              }
+            }}
+          />
+        </div>
+      </div>
+      <div className="painting-footer">
         <button
           className="cs-action"
           disabled={!undo.length}
-          onClick={() => {
-            setRedo([...redo, strokes]);
-            setStrokes(undo.at(-1)!);
-            setUndo(undo.slice(0, -1));
-          }}
+          onClick={undoChange}
         >
           <Undo2 size={16} />
           {t(L("Отменить", "Undo", "Болдырмау"))}
@@ -274,11 +355,7 @@ function Painting({ storageKey }: { storageKey: string }) {
         <button
           className="cs-action"
           disabled={!redo.length}
-          onClick={() => {
-            setUndo([...undo, strokes]);
-            setStrokes(redo.at(-1)!);
-            setRedo(redo.slice(0, -1));
-          }}
+          onClick={redoChange}
         >
           <Redo2 size={16} />
           {t(L("Повторить", "Redo", "Қайталау"))}
@@ -286,19 +363,24 @@ function Painting({ storageKey }: { storageKey: string }) {
         <button
           className="cs-action"
           disabled={!strokes.length}
-          onClick={() => record([])}
+          onClick={() => record({ ...value, strokes: [] })}
         >
           <Trash2 size={16} />
           {t(L("Очистить", "Clear", "Тазалау"))}
         </button>
-        <button
-          className="cs-action"
-          onClick={() =>
-            canvas.current?.toBlob((blob) => {
-              if (blob) download("painting.png", blob, "image/png");
-            })
-          }
-        >
+        <label>
+          {t(L("Масштаб", "Zoom", "Масштаб"))}
+          <input
+            type="range"
+            min="50"
+            max="200"
+            step="5"
+            value={zoom}
+            onChange={(e) => setZoom(Number(e.target.value))}
+          />
+          <output>{zoom}%</output>
+        </label>
+        <button className="cs-action painting-export" onClick={exportPng}>
           <Download size={16} />
           PNG
         </button>

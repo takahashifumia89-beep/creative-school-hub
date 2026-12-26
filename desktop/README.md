@@ -1,11 +1,8 @@
 # Creative School Hub Desktop
 
-Portable desktop app for Windows 10/11 x64 and Linux x64. Download the archive for your system, extract all files to one folder, and open **Creative School Hub.exe** (Windows) or **Creative School Hub** (Linux). On first launch, enter the HTTPS address of the Creative School Hub site you already use. It is stored locally and can be changed from the application menu. Sign in to the same account to access server-side projects. Browser-only drafts do not transfer to the desktop profile.
+- **Windows 10/11 x64**. Run `Creative-School-Hub-Windows-x64-Setup.exe` and open **Creative School Hub** from Start.
+- **Debian / Ubuntu x64**. Open the `.deb` with your package installer, or run `sudo apt install ./Creative-School-Hub-Linux-amd64.deb` in the download folder. Open **Creative School Hub** in the Applications menu.
 
-The app uses Electron with Chromium sandboxing, no Node.js access for the website, and top-level navigation restricted to the chosen HTTPS origin. It needs an internet connection. Keep the Electron version current when rebuilding. The portable archives are unsigned. Verify their SHA-256 sums against the release before running.
+Both installers are unsigned. The release provides SHA-256 checksums. The app opens the Creative School Hub site automatically and uses your existing account. It needs internet. Browser-only drafts remain in their original browser profile.
 
-Build from the repository root:
-
-```sh
-npx --yes --package @electron/packager@20.3.1 electron-packager desktop 'Creative School Hub' --electron-version=45.8.2 --platform=win32,linux --arch=x64 --out=work/desktop-dist
-```
+Build the Debian package from the repository root with `bash desktop/scripts/build-deb.sh`. On Windows, run `npx --yes electron-builder@26.18.0 --win nsis --x64 --publish never` from `desktop`. The tagged GitHub workflow builds both installers and publishes them with checksums.

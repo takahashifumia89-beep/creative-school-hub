@@ -95,7 +95,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
         group: "pages",
         icon: BookOpen,
       },
-      ...(["design", "3d", "image", "video", "notes"] as const).map(
+      ...(["design", "3d", "image", "video", "notes", "painting"] as const).map(
         (kind, i) => ({
           id: kind,
           title: t(kindLabels[kind]),
@@ -110,7 +110,7 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
           keywords:
             kind + " " + kindLabels[kind].join(" ") + " studio студия редактор",
           group: "pages" as const,
-          icon: [Sparkles, Box, Camera, Clapperboard, FileText][i],
+          icon: [Sparkles, Box, Camera, Clapperboard, FileText, Sparkles][i],
         }),
       ),
       {

@@ -210,8 +210,47 @@ export const videoSchema = z.object({
     .optional(),
   bg: color,
 });
-export type ProjectKind = "design" | "3d" | "image" | "video" | "notes";
-export const kinds = ["design", "3d", "image", "video", "notes"] as const;
+export const paintingSchema = z.object({
+  strokes: z
+    .array(
+      z.object({
+        tool: z.enum([
+          "brush",
+          "eraser",
+          "line",
+          "ellipse",
+          "rectangle",
+          "triangle",
+        ]),
+        color,
+        width: z.number().min(1).max(80),
+        opacity: z.number().min(0.05).max(1).optional(),
+        filled: z.boolean().optional(),
+        points: z
+          .array(
+            z.object({
+              x: z.number().finite(),
+              y: z.number().finite(),
+              pressure: z.number().min(0).max(1),
+            }),
+          )
+          .min(1)
+          .max(700),
+      }),
+    )
+    .max(300),
+  paper: color.optional(),
+});
+export type PaintingDocument = z.infer<typeof paintingSchema>;
+export const kinds = [
+  "design",
+  "3d",
+  "image",
+  "video",
+  "notes",
+  "painting",
+] as const;
+export type ProjectKind = (typeof kinds)[number];
 export function validDocument(kind: ProjectKind, content: string | null) {
   if (content === null) return true;
   if (typeof content !== "string") return false;
@@ -223,6 +262,7 @@ export function validDocument(kind: ProjectKind, content: string | null) {
       "3d": sceneSchema,
       image: imageSchema,
       video: videoSchema,
+      painting: paintingSchema,
     }[kind].safeParse(JSON.parse(content)).success;
   } catch {
     return false;
