@@ -1355,7 +1355,8 @@ export function DesignEditor({
                 key={w + "×" + h}
                 className={button}
                 onClick={() => {
-                  const oldW = doc.w ?? 800,
+                  const doc = current.current,
+                    oldW = doc.w ?? 800,
                     oldH = doc.h ?? 500;
                   commit({
                     ...doc,
