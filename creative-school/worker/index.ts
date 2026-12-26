@@ -1,3 +1,4 @@
+import { frontendPreview } from "./frontend-preview";
 import { workspaceIndex } from "./workspace";
 import { serviceRoute } from "./services";
 import { ensureSchema } from "./schema";
@@ -862,6 +863,7 @@ async function route(req: Request, env: Env): Promise<Response> {
 }
 export default {
   async fetch(req: Request, env: Env) {
+    if (req.method === "GET" && new URL(req.url).pathname === "/api/frontend-preview") return frontendPreview();
     try {
       await ensureSchema(env.DB);
       return await route(req, env);
