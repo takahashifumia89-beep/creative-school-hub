@@ -1,0 +1,140 @@
+.frontend-page {
+  max-width: 1500px;
+  margin: auto;
+  padding: 24px clamp(12px, 3vw, 48px) 48px;
+}
+.frontend-top,
+.frontend-tools,
+.frontend-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.frontend-top h1 {
+  font-size: clamp(24px, 4vw, 44px);
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 20px;
+}
+.frontend-layout {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.frontend-layout.has-lessons {
+  grid-template-columns: minmax(190px, 245px) minmax(0, 1fr);
+}
+.frontend-lessons,
+.frontend-lesson,
+.frontend-playground {
+  border: 1px solid hsl(var(--border));
+  border-radius: 16px;
+  background: hsl(var(--card));
+}
+.frontend-lessons,
+.frontend-lesson {
+  padding: 16px;
+}
+.frontend-lessons label {
+  display: grid;
+  gap: 8px;
+}
+.frontend-lessons select {
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  padding: 8px;
+}
+.frontend-lessons h2 {
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+  margin: 18px 0 8px;
+}
+.frontend-lessons button {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+}
+.frontend-lessons button[aria-current],
+.frontend-tools button[aria-pressed="true"] {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.frontend-meta {
+  font-size: 13px;
+  color: hsl(var(--muted-foreground));
+}
+.frontend-lesson h2 {
+  font-size: 27px;
+  font-weight: 700;
+  margin: 5px 0 10px;
+}
+.frontend-lesson p + p {
+  margin-top: 8px;
+}
+.frontend-playground {
+  overflow: hidden;
+  margin: 14px 0;
+}
+.frontend-tools {
+  padding: 10px;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.frontend-tools > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.frontend-tools button {
+  padding: 6px 9px;
+  border-radius: 7px;
+}
+.frontend-panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.frontend-panes textarea {
+  background: #211f2b;
+  color: #f8f2ff;
+  min-height: 350px;
+  width: 100%;
+  padding: 14px;
+  font: 14px/1.6 monospace;
+  resize: vertical;
+}
+.frontend-preview h3 {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.frontend-preview iframe {
+  background: white;
+  display: block;
+  width: 100%;
+  min-height: 315px;
+  border: 0;
+}
+.frontend-preview pre {
+  padding: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 799px) {
+  .frontend-layout.has-lessons,
+  .frontend-panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .frontend-panes textarea {
+    min-height: 240px;
+  }
+}

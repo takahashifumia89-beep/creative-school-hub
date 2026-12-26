@@ -100,7 +100,7 @@ const navGroups = [
       { href: "/dashboard", label: "Обзор", icon: LayoutDashboard },
       { href: "/spark", label: "Искра", icon: Sparkles },
       { href: "/learn", label: "Обучение", icon: Compass },
-      { href: "/programming", label: "AlgoStep", icon: Code2 },
+      { href: "/programming", label: "Фронтенд", icon: Code2 },
       { href: "/projects", label: "Проекты", icon: FolderKanban },
       { href: "/portfolio", label: "Портфолио", icon: Eye },
     ],
@@ -181,6 +181,7 @@ function AppShell({
     { user } = useSession();
   const [location, setLocation] = useLocation();
   const [open, setOpen] = useState(false);
+  const [desktopMenu, setDesktopMenu] = useState(true);
   const [desktop, setDesktop] = useState(
       () => window.matchMedia("(min-width:1024px)").matches,
     ),
@@ -263,12 +264,12 @@ function AppShell({
       <aside
         ref={menu}
         id="workspace-menu"
-        inert={!desktop && !open ? true : undefined}
+        inert={!(desktop ? desktopMenu : open) || undefined}
         role={!desktop && open ? "dialog" : undefined}
         aria-modal={!desktop && open ? true : undefined}
         aria-label={t(L("Навигация", "Navigation", "Навигация"))}
         data-workspace-sidebar
-        className={`fixed inset-y-0 left-0 z-40 flex w-[244px] flex-col border-r border-sidebar-border bg-sidebar px-4 py-5 transition-transform duration-300 lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-40 flex w-[244px] flex-col border-r border-sidebar-border bg-sidebar px-4 py-5 transition-transform duration-300 ${(desktop ? desktopMenu : open) ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex items-center justify-between px-2">
           <Logo />
@@ -402,7 +403,7 @@ function AppShell({
         id="workspace-content"
         inert={!desktop && open ? true : undefined}
         data-workspace-main
-        className="min-h-[100dvh] lg:pl-[244px]"
+        className={desktopMenu ? "min-h-[100dvh] lg:pl-[244px]" : "min-h-[100dvh]"}
       >
         <header
           data-workspace-header
@@ -411,11 +412,11 @@ function AppShell({
           <button
             ref={menuButton}
             aria-controls="workspace-menu"
-            aria-expanded={open}
+            aria-expanded={desktop ? desktopMenu : open}
             data-testid="button-open-sidebar"
-            onClick={() => setOpen(true)}
-            aria-label={tx("Открыть меню")}
-            className="rounded-md p-2 text-muted-foreground hover:bg-muted lg:hidden"
+            onClick={() => desktop ? setDesktopMenu(value => !value) : setOpen(true)}
+            aria-label={tx((desktop ? desktopMenu : open) ? "Закрыть меню" : "Открыть меню")}
+            className="rounded-md p-2 text-muted-foreground hover:bg-muted"
           >
             <Menu size={19} />
           </button>
