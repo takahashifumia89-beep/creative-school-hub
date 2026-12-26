@@ -38,11 +38,10 @@ self.addEventListener("fetch", (event) => {
     return;
 
   // Only the public offline notice is cached. Sessions, drafts and API data stay online.
-  event.respondWith(
-    fetch(request).catch(
-      async () =>
-        (await caches.match(offlinePage, { cacheName: shellCache })) ||
-        Response.error(),
-    ),
-  );
+  event.respondWith(fetch(request).catch(async () => {
+    const notice = await caches.match(offlinePage, { cacheName: shellCache });
+    if (!notice) return Response.error();
+    // Static hosting can redirect /offline.html to a clean URL.
+    return new Response(notice.body, { headers: notice.headers });
+  }));
 });
