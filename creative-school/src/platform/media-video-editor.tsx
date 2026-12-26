@@ -1230,6 +1230,17 @@ export default function VideoWorkbench({
             <button disabled={disabled} onClick={() => seek(0)} title="Home">
               ↤
             </button>
+            <button
+              disabled={disabled || playing}
+              onClick={() =>
+                preview.current?.toBlob((blob) => {
+                  if (blob)
+                    download("creative-school-frame.png", blob, "image/png");
+                })
+              }
+            >
+              {t(L("Кадр PNG", "Frame PNG", "PNG кадры"))}
+            </button>
             <span className="media-timecode">
               {formatTime(playhead)} / {formatTime(total)}
               <small className="media-frame-code">

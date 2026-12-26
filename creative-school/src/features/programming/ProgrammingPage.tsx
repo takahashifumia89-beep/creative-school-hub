@@ -1,3 +1,4 @@
+import { workshopNotes } from "./workshop-notes";
 import { useEffect, useState } from "react";
 import {
   Check,
@@ -7,6 +8,8 @@ import {
   Play,
   RotateCcw,
 } from "lucide-react";
+import { useSearch } from "wouter";
+import { download } from "@/platform/client";
 import { readingFor } from "./web-sources";
 import { L, useLocale } from "@/platform/locale";
 import {
@@ -41,8 +44,24 @@ function write(key: string, value: unknown) {
 }
 
 export default function ProgrammingPage() {
-  const { t } = useLocale();
-  const [course, setCourse] = useState(0);
+  const { t, lang } = useLocale();
+  const search = useSearch();
+  const requestedTrack = new URLSearchParams(search).get("track");
+  const [course, setCourse] = useState(() =>
+    Math.max(
+      0,
+      courses.findIndex((item) => item.id === requestedTrack),
+    ),
+  );
+  const [free, setFree] = useState(false);
+  useEffect(() => {
+    const index = courses.findIndex((item) => item.id === requestedTrack);
+    if (index >= 0) {
+      setCourse(index);
+      setLesson(0);
+      setFree(false);
+    }
+  }, [requestedTrack]);
   const [lesson, setLesson] = useState(0);
   const [menu, setMenu] = useState(
     () => window.matchMedia("(min-width: 800px)").matches,
@@ -78,6 +97,26 @@ export default function ProgrammingPage() {
               ? L("Скрыть уроки", "Hide lessons", "Сабақтарды жасыру")
               : L("Открыть уроки", "Show lessons", "Сабақтарды ашу"),
           )}
+        </button>
+      </div>
+      <div
+        className="flex flex-wrap gap-2 mb-3"
+        role="group"
+        aria-label={t(L("Режим практики", "Practice mode", "Тәжірибе режимі"))}
+      >
+        <button
+          className="cs-action"
+          aria-pressed={!free}
+          onClick={() => setFree(false)}
+        >
+          {t(L("Уроки", "Lessons", "Сабақтар"))}
+        </button>
+        <button
+          className="cs-action"
+          aria-pressed={free}
+          onClick={() => setFree(true)}
+        >
+          {t(L("Свободная практика", "Free playground", "Еркін тәжірибе"))}
         </button>
       </div>
       <div className={menu ? "frontend-layout has-lessons" : "frontend-layout"}>
@@ -138,74 +177,153 @@ export default function ProgrammingPage() {
           ))}
         </aside>
         <div className="frontend-content">
-          <section className="frontend-lesson">
-            <p className="frontend-meta">
-              {track.title} · {lesson + 1}/{track.lessons.length}
-            </p>
-            <h2>{t(reading.title)}</h2>
-            <p>
-              <a
-                className="underline"
-                href={reading.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t(
-                  L(
-                    "Сначала прочитайте документацию",
-                    "Read the documentation first",
-                    "Алдымен құжаттаманы оқыңыз",
-                  ),
-                )}
-                {" ↗ "}
-                {new URL(reading.url).hostname}
-              </a>
-            </p>
-            <p>
-              <strong>{t(L("Попробуйте", "Try it", "Байқап көріңіз"))}.</strong>{" "}
-              {t(reading.task)}
-            </p>
-          </section>
-          <Playground
-            key={id}
-            id={id}
-            primary={track.file}
-            example={current[3]}
-          />
-          <div className="frontend-progress">
-            <button
-              className="cs-action"
-              aria-pressed={done.includes(id)}
-              onClick={() => {
-                const next = done.includes(id)
-                  ? done.filter((value) => value !== id)
-                  : [...done, id];
-                setDone(next);
-                write(progressKey, next);
-              }}
-            >
-              <Check size={16} />
-              {t(
-                done.includes(id)
-                  ? L("Урок пройден", "Lesson completed", "Сабақ аяқталды")
-                  : L(
-                      "Отметить пройденным",
-                      "Mark as complete",
-                      "Аяқталды деп белгілеу",
+          {!free && (
+            <section className="frontend-lesson">
+              <p className="frontend-meta">
+                {track.title} · {lesson + 1}/{track.lessons.length}
+              </p>
+              <h2>{t(reading.title)}</h2>
+              <p>
+                <a
+                  className="underline"
+                  href={reading.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t(
+                    L(
+                      "Сначала прочитайте документацию",
+                      "Read the documentation first",
+                      "Алдымен құжаттаманы оқыңыз",
                     ),
+                  )}
+                  {" ↗ "}
+                  {new URL(reading.url).hostname}
+                </a>
+              </p>
+              <p>
+                <strong>
+                  {t(L("Попробуйте", "Try it", "Байқап көріңіз"))}.
+                </strong>{" "}
+                {t(reading.task)}
+              </p>
+              {current[1] && lang === "ru" && <p>{current[1]}</p>}
+              <details className="mt-4">
+                <summary className="cursor-pointer font-semibold">
+                  {t(
+                    L(
+                      "Разбор примера и конспект",
+                      "Example and notes",
+                      "Үлгі мен конспект",
+                    ),
+                  )}
+                </summary>
+                <p>
+                  {t(
+                    L(
+                      "Прочитайте пример ниже. Найдите строки, которые отвечают за результат текущего задания. Изменяйте по одному значению и сравнивайте результат с исходным.",
+                      "Read the example below. Find the lines responsible for this exercise. Change one value at a time and compare the preview with the original.",
+                      "Төмендегі үлгіні оқыңыз. Осы тапсырманың нәтижесін жасайтын жолдарды табыңыз. Бір мәнді өзгертіп, нәтижені түпнұсқамен салыстырыңыз.",
+                    ),
+                  )}
+                </p>
+                <p>
+                  {t(workshopNotes[track.id as keyof typeof workshopNotes])}
+                </p>
+                <p className="text-sm font-medium">{t(reading.task)}</p>
+                <pre className="my-3 overflow-auto rounded-lg bg-muted p-3 whitespace-pre-wrap">
+                  {current[3]}
+                </pre>
+                <LessonNotebook key={id} id={id} title={t(reading.title)} />
+              </details>
+            </section>
+          )}
+          {free && (
+            <p className="frontend-meta">
+              {track.title} ·{" "}
+              {t(
+                L(
+                  "Черновик свободной практики хранится отдельно от уроков.",
+                  "This playground is saved separately from lesson drafts.",
+                  "Еркін тәжірибе нобайы сабақтардан бөлек сақталады.",
+                ),
               )}
-            </button>
-            {lesson < track.lessons.length - 1 && (
+            </p>
+          )}
+          <Playground
+            key={free ? "free:" + track.id : id}
+            id={free ? "free:" + track.id : id}
+            primary={track.file}
+            example={free ? "" : current[3]}
+          />
+          {!free && (
+            <div className="frontend-progress">
               <button
                 className="cs-action"
-                onClick={() => setLesson(lesson + 1)}
+                aria-pressed={done.includes(id)}
+                onClick={() => {
+                  const next = done.includes(id)
+                    ? done.filter((value) => value !== id)
+                    : [...done, id];
+                  setDone(next);
+                  write(progressKey, next);
+                }}
               >
-                {t(L("Следующий урок", "Next lesson", "Келесі сабақ"))} →
+                <Check size={16} />
+                {t(
+                  done.includes(id)
+                    ? L("Урок пройден", "Lesson completed", "Сабақ аяқталды")
+                    : L(
+                        "Отметить пройденным",
+                        "Mark as complete",
+                        "Аяқталды деп белгілеу",
+                      ),
+                )}
               </button>
-            )}
-          </div>
+              {lesson < track.lessons.length - 1 && (
+                <button
+                  className="cs-action"
+                  onClick={() => setLesson(lesson + 1)}
+                >
+                  {t(L("Следующий урок", "Next lesson", "Келесі сабақ"))} →
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function LessonNotebook({ id, title }: { id: string; title: string }) {
+  const { t } = useLocale();
+  const label = t(L("Мой конспект", "My notes", "Менің конспектім"));
+  const key = "cs-web-notes:" + id;
+  const [notes, setNotes] = useState(() => read<string>(key, ""));
+  return (
+    <div className="grid gap-2">
+      <label className="grid gap-2">
+        {label}
+        <textarea
+          className="min-h-32 rounded-lg border border-border bg-background p-3"
+          maxLength={12000}
+          value={notes}
+          onChange={(event) => {
+            setNotes(event.target.value);
+            write(key, event.target.value);
+          }}
+        />
+      </label>
+      <button
+        className="cs-action w-fit"
+        disabled={!notes.trim()}
+        onClick={() =>
+          download("web-notes.txt", title + "\n\n" + notes, "text/plain")
+        }
+      >
+        {t(L("Скачать конспект", "Download notes", "Конспектіні жүктеу"))}
+      </button>
     </div>
   );
 }
@@ -228,7 +346,11 @@ function Playground({
           ? ""
           : initialHtml,
     "style.css": initialCss,
-    [primary]: example,
+    [primary]:
+      example ||
+      (primary.startsWith("App.")
+        ? "export default function App() { return <h1>Hello</h1>; }"
+        : ""),
   };
   const [files, setFiles] = useState<Files>(() => {
     const saved = read<Files>(draftKey(id), {});

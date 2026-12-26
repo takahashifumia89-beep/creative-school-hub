@@ -1,0 +1,30 @@
+.cs-floater {
+  position: fixed;
+  z-index: 29;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  max-width: calc(100vw - 28px);
+}
+.cs-floater-button {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 20px #0003;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.cs-floater .studio-assistant {
+  width: min(435px, calc(100vw - 28px));
+  max-height: calc(100dvh - 86px);
+  min-height: 0;
+  margin: 0;
+  order: 0;
+}
+.cs-floater .studio-assistant.is-expanded {
+  max-height: calc(100dvh - 86px);
+}

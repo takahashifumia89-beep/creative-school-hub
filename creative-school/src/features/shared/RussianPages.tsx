@@ -1,3 +1,4 @@
+import { useSession } from "@/platform/session";
 import { InstallAppButton } from "@/platform/install-app";
 import { SparkLanding } from "@/platform/SparkSpotlight";
 import { EditorLauncher } from "@/platform/EditorLauncher";
@@ -13,6 +14,7 @@ export function LandingPage({
   isDark: boolean;
   onTheme: () => void;
 }) {
+  const { user } = useSession();
   const tx = useCopy(),
     { t } = useLocale();
   return (
@@ -32,6 +34,18 @@ export function LandingPage({
         <Logo light={isDark} />
         <LanguageSwitcher />
         <div className="cs-landing-actions flex items-center gap-3">
+          <a
+            href="https://github.com/takahashifumia89-beep/creative-school-hub/releases/tag/desktop-v1.0.0"
+            className="text-sm font-semibold text-foreground hover:text-primary"
+          >
+            {t(
+              L(
+                "Скачать приложение",
+                "Download desktop app",
+                "Қолданбаны жүктеу",
+              ),
+            )}
+          </a>
           <InstallAppButton />
           <button
             onClick={onTheme}
@@ -45,17 +59,14 @@ export function LandingPage({
           >
             {isDark ? <Sun size={15} /> : <Moon size={15} />}
           </button>
-          <Link href="/programming" className="text-sm font-semibold text-foreground hover:text-primary">
-            {t(L("Программирование", "Programming", "Бағдарламалау"))}
-          </Link>
           <Link
-            href="/auth"
+            href={user ? "/dashboard" : "/auth"}
             className="text-sm text-muted-foreground hover:text-primary"
           >
             {tx("Войти")}
           </Link>
           <Link
-            href="/auth?mode=up"
+            href={user ? "/dashboard" : "/auth?mode=up"}
             className="rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
           >
             {tx("Начать")}
@@ -94,7 +105,7 @@ export function LandingPage({
               <ArrowRight className="ml-2 inline" size={16} />
             </Link>
             <Link
-              href="/auth"
+              href={user ? "/dashboard" : "/auth"}
               className={`rounded-full border px-5 py-3 text-sm ${isDark ? "border-white/20 text-white/80" : "border-border text-muted-foreground"}`}
             >
               {tx("Открыть пространство")}

@@ -256,6 +256,32 @@ type ChatMessage = {
   context?: boolean;
   truncated?: boolean;
 };
+const sitePrompts = [
+  {
+    label: L("Как начать?", "Getting started", "Қалай бастауға болады?"),
+    text: L(
+      "Как выбрать курс, открыть студию и сохранить проект?",
+      "How do I choose a course, open a studio, and save a project?",
+      "Курсты қалай таңдап, студияны ашып, жобаны сақтаймын?",
+    ),
+  },
+  {
+    label: L("Дизайн", "Design", "Дизайн"),
+    text: L(
+      "Как собрать читаемую композицию в дизайн-студии?",
+      "How do I build a readable layout in the design studio?",
+      "Дизайн студиясында оқуға ыңғайлы композицияны қалай жасаймын?",
+    ),
+  },
+  {
+    label: L("Веб-разработка", "Web development", "Веб-әзірлеу"),
+    text: L(
+      "Как запустить свой TSX в редакторе и посмотреть результат?",
+      "How do I run TSX in the editor and preview the result?",
+      "Редакторда TSX кодын орындап, нәтижені қалай көремін?",
+    ),
+  },
+];
 export default function StudioAssistant({
   kind,
   title,
@@ -263,6 +289,7 @@ export default function StudioAssistant({
   ready,
   open,
   onClose,
+  sitewide = false,
 }: {
   kind: ProjectKind;
   title: string;
@@ -270,6 +297,7 @@ export default function StudioAssistant({
   ready: boolean;
   open: boolean;
   onClose: () => void;
+  sitewide?: boolean;
 }) {
   const { t, lang } = useLocale();
   const [messages, setMessages] = useState<ChatMessage[]>([]),
@@ -537,7 +565,7 @@ export default function StudioAssistant({
             <h3>{t(copy.empty)}</h3>
             <p>{t(copy.intro)}</p>
             <div className="sa-prompts">
-              {prompts[kind].map((p, i) => (
+              {(sitewide ? sitePrompts : prompts[kind]).map((p, i) => (
                 <button
                   key={i}
                   onClick={() => {
@@ -672,21 +700,23 @@ export default function StudioAssistant({
             {t(notice)}
           </p>
         )}
-        <label className="sa-context">
-          <input
-            type="checkbox"
-            checked={includeContext}
-            disabled={busy || !ready}
-            onChange={(e) => setIncludeContext(e.target.checked)}
-          />
-          {t(
-            L(
-              "Поделиться параметрами и текстом проекта",
-              "Share project parameters and text",
-              "Жоба параметрлері мен мәтінін бөлісу",
-            ),
-          )}
-        </label>
+        {!sitewide && (
+          <label className="sa-context">
+            <input
+              type="checkbox"
+              checked={includeContext}
+              disabled={busy || !ready}
+              onChange={(e) => setIncludeContext(e.target.checked)}
+            />
+            {t(
+              L(
+                "Поделиться параметрами и текстом проекта",
+                "Share project parameters and text",
+                "Жоба параметрлері мен мәтінін бөлісу",
+              ),
+            )}
+          </label>
+        )}
         <form
           className="sa-composer"
           onSubmit={(e) => {

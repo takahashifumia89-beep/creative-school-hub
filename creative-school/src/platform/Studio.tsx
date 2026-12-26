@@ -19,7 +19,6 @@ import {
   Upload,
   Check,
   AlertCircle,
-  Sparkles,
 } from "lucide-react";
 import { useLocale, L } from "./locale";
 import {
@@ -32,7 +31,7 @@ import {
 } from "./client";
 import { validDocument, draftSchema, type ProjectKind } from "./schema";
 import "./studio-shell.css";
-import StudioAssistant from "./StudioAssistant";
+import { FloatingAssistant } from "./FloatingAssistant";
 const Design = lazy(() =>
   import("../features/studio/DesignEditor").then((m) => ({
     default: m.DesignEditor,
@@ -111,6 +110,9 @@ function StudioDocument({
   const { t } = useLocale(),
     [, navigate] = useLocation();
   const key = `cs-draft:${user.id}:${kind}:${id ?? "new"}`;
+  const checkpointKey = `cs-checkpoint:${user.id}:${kind}:${id ?? "new"}`;
+  const [checkpointMessage, setCheckpointMessage] = useState("");
+
   const [draft, setDraft] = useState<Draft>({
     title: t(L("Без названия", "Untitled", "Атаусыз")),
     description: "",
@@ -124,9 +126,7 @@ function StudioDocument({
     [blocked, setBlocked] = useState(false),
     [saving, setSaving] = useState(false),
     [focus, setFocus] = useState(false),
-    [settings, setSettings] = useState(false),
-    [assistantOpen, setAssistantOpen] = useState(false),
-    [assistantUsed, setAssistantUsed] = useState(false);
+    [settings, setSettings] = useState(false);
   const saved = useRef(""),
     latest = useRef(draft),
     lock = useRef(false),
@@ -139,7 +139,6 @@ function StudioDocument({
   const [assistantConversation, setAssistantConversation] = useState(
     id ?? creationKey.current,
   );
-  const assistantLauncher = useRef<HTMLButtonElement>(null);
   latest.current = draft;
   const savedDraft = useMemo(
     () => JSON.parse(saved.current) as Draft,
@@ -476,19 +475,6 @@ function StudioDocument({
         </span>
         <div className="studio-project-actions">
           <button
-            ref={assistantLauncher}
-            className="studio-action"
-            aria-expanded={assistantOpen}
-            aria-controls="studio-assistant-panel"
-            onClick={() => {
-              setAssistantUsed(true);
-              setAssistantOpen(!assistantOpen);
-            }}
-          >
-            <Sparkles size={15} />
-            {t(L("ИИ-помощник", "AI assistant", "ЖИ көмекшісі"))}
-          </button>
-          <button
             className="studio-action studio-save"
             disabled={!ready || blocked || saving || !draft.title.trim()}
             onClick={() => void save()}
@@ -552,7 +538,122 @@ function StudioDocument({
               )}
               {draft.id ? ` · v${draft.version}` : ""}
             </p>
+            {checkpointMessage && <p role="status">{checkpointMessage}</p>}
             <div className="studio-file-actions">
+              <button
+                type="button"
+                className="studio-action"
+                disabled={!ready || !draft.id}
+                onClick={() => {
+                  try {
+                    localStorage.setItem(
+                      checkpointKey,
+                      JSON.stringify({
+                        title: draft.title,
+                        description: draft.description,
+                        content: draft.content,
+                      }),
+                    );
+                    setCheckpointMessage(
+                      t(
+                        L(
+                          "Контрольная копия сохранена на устройстве.",
+                          "Checkpoint saved on this device.",
+                          "Бақылау көшірмесі осы құрылғыда сақталды.",
+                        ),
+                      ),
+                    );
+                  } catch {
+                    setCheckpointMessage(
+                      t(
+                        L(
+                          "Сохраните копию через экспорт JSON.",
+                          "Export a JSON backup instead.",
+                          "JSON көшірмесін экспорттаңыз.",
+                        ),
+                      ),
+                    );
+                  }
+                }}
+              >
+                {t(
+                  L(
+                    "Контрольная копия",
+                    "Save checkpoint",
+                    "Бақылау көшірмесі",
+                  ),
+                )}
+              </button>
+              <button
+                type="button"
+                className="studio-action"
+                disabled={!ready || !draft.id}
+                onClick={() => {
+                  try {
+                    const saved = JSON.parse(
+                      localStorage.getItem(checkpointKey) ?? "null",
+                    );
+                    if (
+                      !saved ||
+                      typeof saved.title !== "string" ||
+                      typeof saved.description !== "string" ||
+                      typeof saved.content !== "string" ||
+                      !validDocument(kind, saved.content)
+                    ) {
+                      setCheckpointMessage(
+                        t(
+                          L(
+                            "Нет сохранённой копии.",
+                            "No checkpoint found.",
+                            "Көшірме табылмады.",
+                          ),
+                        ),
+                      );
+                      return;
+                    }
+                    if (
+                      !confirm(
+                        t(
+                          L(
+                            "Заменить текущий холст контрольной копией?",
+                            "Restore the checkpoint over the current project?",
+                            "Ағымдағы жобаны бақылау көшірмесімен ауыстыру керек пе?",
+                          ),
+                        ),
+                      )
+                    )
+                      return;
+                    setDraft((current) => ({
+                      ...current,
+                      title: saved.title,
+                      description: saved.description,
+                      content: saved.content,
+                    }));
+                    setCheckpointMessage(
+                      t(
+                        L(
+                          "Копия восстановлена. Проверьте результат.",
+                          "Checkpoint restored. Review the result.",
+                          "Көшірме қалпына келді. Нәтижені тексеріңіз.",
+                        ),
+                      ),
+                    );
+                  } catch {
+                    setCheckpointMessage(
+                      t(
+                        L(
+                          "Не удалось открыть копию.",
+                          "Could not open the checkpoint.",
+                          "Көшірмені ашу мүмкін болмады.",
+                        ),
+                      ),
+                    );
+                  }
+                }}
+              >
+                {t(L("Открыть копию", "Restore checkpoint", "Көшірмені ашу"))}
+              </button>
+
               <button className="studio-action" onClick={backup}>
                 <Download size={14} />
                 {t(L("Исходник JSON", "JSON source", "JSON түпнұсқа"))}
@@ -683,9 +784,7 @@ function StudioDocument({
             ))}
         </details>
       )}
-      <div
-        className={`studio-work-area ${assistantOpen ? "has-assistant" : ""}`}
-      >
+      <div className="studio-work-area">
         <section className="studio-editor-frame" aria-label={name}>
           {ready ? (
             <Suspense
@@ -734,20 +833,10 @@ function StudioDocument({
             </p>
           )}
         </section>
-        {assistantUsed && (
-          <StudioAssistant
-            key={`${user.id}:${kind}:${assistantConversation}`}
-            kind={kind}
-            title={draft.title}
-            content={draft.content}
-            ready={ready}
-            open={assistantOpen}
-            onClose={() => {
-              setAssistantOpen(false);
-              assistantLauncher.current?.focus();
-            }}
-          />
-        )}
+        <FloatingAssistant
+          key={`${user.id}:${kind}:${assistantConversation}`}
+          project={{ kind, title: draft.title, content: draft.content, ready }}
+        />
       </div>
     </div>
   );

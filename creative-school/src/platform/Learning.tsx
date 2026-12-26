@@ -1,3 +1,4 @@
+import { courses as webTracks } from "@/features/programming/frontend-course";
 import { rememberLesson } from "./resume";
 import { LessonReader as LessonContent } from "./LessonReader";
 import {
@@ -337,6 +338,31 @@ export default function Learning({
               className="h-11 w-full rounded-xl border border-border bg-card pl-10 pr-4 text-sm outline-none focus:border-primary"
             />
           </label>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {webTracks
+              .filter((track) =>
+                track.title.toLowerCase().includes(query.trim().toLowerCase()),
+              )
+              .map((track) => (
+                <Link
+                  className="rounded-xl border border-border bg-card p-4 hover:border-primary"
+                  href={`/programming?track=${track.id}`}
+                  key={track.id}
+                >
+                  <strong>{track.title}</strong>
+                  <p className="text-sm text-muted-foreground">
+                    {track.lessons.length}{" "}
+                    {t(
+                      L(
+                        "уроков с редактором",
+                        "lessons with a code editor",
+                        "код редакторы бар сабақ",
+                      ),
+                    )}
+                  </p>
+                </Link>
+              ))}
+          </div>
           <div className="grid gap-4 md:grid-cols-2">
             {curriculum
               .filter((c) =>

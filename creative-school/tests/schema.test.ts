@@ -91,7 +91,7 @@ test("valid legacy design and scene documents remain editable", () => {
 test("curriculum IDs are unique, translations complete and answer keys valid", () => {
   const ids = curriculum.flatMap((c) => c.lessons.map((l) => l.id));
   assert.equal(ids.length, new Set(ids).size);
-  assert.equal(lessonMap.size, 32);
+  assert.equal(lessonMap.size, 64);
   for (const c of curriculum) {
     assert.equal(c.title.length, 3);
     for (const l of c.lessons) {
