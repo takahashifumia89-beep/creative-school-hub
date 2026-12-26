@@ -1,3 +1,4 @@
+import { InstallAppButton } from "@/platform/install-app";
 import { SparkLanding } from "@/platform/SparkSpotlight";
 import { EditorLauncher } from "@/platform/EditorLauncher";
 import { LanguageSwitcher, L, useLocale } from "@/platform/locale";
@@ -31,6 +32,7 @@ export function LandingPage({
         <Logo light={isDark} />
         <LanguageSwitcher />
         <div className="cs-landing-actions flex items-center gap-3">
+          <InstallAppButton />
           <button
             onClick={onTheme}
             aria-label={

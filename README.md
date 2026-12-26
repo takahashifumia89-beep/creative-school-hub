@@ -58,3 +58,7 @@ Course references and access notes are listed in [SOURCES.md](creative-school/do
 Editor engine details: [worker processing, precision controls, animation and modifier stacks](creative-school/docs/EDITOR_ENGINE.md).
 
 Hosting address: [using the free Cloudflare `workers.dev` address or attaching a registered domain](creative-school/docs/FREE_ADDRESS.md).
+
+### Install on a laptop
+
+In Chrome or Edge, open the deployed site over HTTPS and choose **Install app** in the page header or browser menu. Creative School Hub opens in its own window and uses the same account and saved projects as the website. An internet connection is required for the app; the service worker stores only the offline notice.
