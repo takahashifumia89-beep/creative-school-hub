@@ -24,7 +24,11 @@ window.addEventListener("beforeinstallprompt", (event) => {
 });
 window.addEventListener("appinstalled", () => update(null));
 
-export function InstallAppButton() {
+export function InstallAppButton({
+  showLabel = false,
+}: {
+  showLabel?: boolean;
+}) {
   const { t } = useLocale();
   const event = useSyncExternalStore(subscribe, () => promptEvent);
   if (!event || window.matchMedia("(display-mode: standalone)").matches)
@@ -44,7 +48,9 @@ export function InstallAppButton() {
       }}
     >
       <Download size={17} aria-hidden="true" />
-      <span className="hidden xl:inline">{label}</span>
+      <span className={showLabel ? undefined : "hidden xl:inline"}>
+        {label}
+      </span>
     </button>
   );
 }
