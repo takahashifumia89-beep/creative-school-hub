@@ -27,3 +27,40 @@ test("desktop app manifest is installable and offline navigation shows a notice"
     page.getByRole("heading", { name: "Нет подключения" }),
   ).toBeVisible();
 });
+
+test("iPhone and Android get the matching install action without a platform menu", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "userAgent", {
+      get: () =>
+        location.search === "?iphone"
+          ? "Mozilla/5.0 (iPhone) AppleWebKit Safari"
+          : "Mozilla/5.0 (Linux; Android 14) Chrome",
+    });
+    if (location.search === "?android") {
+      window.addEventListener("load", () => {
+        const event = new Event("beforeinstallprompt", { cancelable: true });
+        Object.defineProperty(event, "prompt", {
+          value: async () => {
+            document.documentElement.dataset.installPromptOpened = "true";
+          },
+        });
+        window.dispatchEvent(event);
+      });
+    }
+  });
+  await page.goto("/?iphone");
+  const install = page.getByRole("button", {
+    name: "Установить приложение",
+    exact: true,
+  });
+  await install.click();
+  await expect(page.getByRole("status")).toContainText("На экран «Домой»");
+  await page.goto("/?android");
+  await install.click();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-install-prompt-opened",
+    "true",
+  );
+});
