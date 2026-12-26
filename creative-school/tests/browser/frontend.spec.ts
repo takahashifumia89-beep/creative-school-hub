@@ -2,8 +2,34 @@ import { expect, test } from "@playwright/test";
 
 test("frontend lessons run HTML and interactive TSX in an isolated preview", async ({
   page,
+  request,
 }) => {
+  const signup = await request.post("/api/auth/signup", {
+    data: {
+      email: `web-${crypto.randomUUID()}@example.test`,
+      password: "Workshop-demo-2026!",
+      displayName: "Web Student",
+    },
+    headers: { "CF-Connecting-IP": "2001:db8::ca6" },
+  });
+  expect(signup.status()).toBe(201);
+  const token = signup.headers()["set-cookie"].match(/cs_session=([^;]+)/)![1];
+  await page
+    .context()
+    .addCookies([
+      { name: "cs_session", value: token, domain: "localhost", path: "/" },
+    ]);
   await page.goto("/programming");
+  await expect(page.locator("[data-workspace-sidebar]")).toBeVisible();
+  await page.getByRole("button", { name: "EN", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Page structure", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "ҚАЗ", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Бет құрылымы", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "RU", exact: true }).click();
   const output = page.frameLocator('iframe[title="Результат кода"]');
   await expect(
     output.getByRole("heading", { name: "Моё портфолио" }),

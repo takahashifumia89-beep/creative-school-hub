@@ -100,7 +100,7 @@ const navGroups = [
       { href: "/dashboard", label: "Обзор", icon: LayoutDashboard },
       { href: "/spark", label: "Искра", icon: Sparkles },
       { href: "/learn", label: "Обучение", icon: Compass },
-      { href: "/programming", label: "Фронтенд", icon: Code2 },
+      { href: "/programming", label: "Веб-разработка", icon: Code2 },
       { href: "/projects", label: "Проекты", icon: FolderKanban },
       { href: "/portfolio", label: "Портфолио", icon: Eye },
     ],
@@ -558,7 +558,6 @@ function App() {
   const publicRoute =
     location === "/" ||
     location === "/spark" ||
-    location === "/programming" ||
     location === "/auth" ||
     location.startsWith("/u/") ||
     location.startsWith("/p/");
@@ -569,16 +568,7 @@ function App() {
           <Route path="/">
             {() => <LandingPage onTheme={toggleTheme} isDark={isDark} />}
           </Route>
-          <Route path="/programming">
-            <header className="spark-public-header">
-              <Logo />
-              <div>
-                <LanguageSwitcher />
-                <ThemeToggle isDark={isDark} onToggle={toggleTheme} />
-              </div>
-            </header>
-            <ProgrammingPage />
-          </Route>
+          <Route path="/programming"><ProgrammingPage /></Route>
           <Route path="/spark">
             {() => (
               <>

@@ -344,3 +344,91 @@ export const courses: Course[] = [
     ],
   },
 ];
+
+const extra: Record<string, Lesson[]> = {
+  html: [
+    [
+      "Изображения и alt",
+      "",
+      "Опишите изображение в alt и добавьте подпись.",
+      '<figure><img width="120" height="80" alt="Зелёный круг" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 80%27%3E%3Ccircle cx=%2760%27 cy=%2740%27 r=%2732%27 fill=%27seagreen%27/%3E%3C/svg%3E"><figcaption>Форма и цвет</figcaption></figure>',
+    ],
+    [
+      "Ограничения ввода",
+      "",
+      "Добавьте минимальную длину и попробуйте некорректные значения.",
+      '<label>Имя <input required id="name"></label> <button onclick="document.querySelector(\'#name\').reportValidity()">Проверить поле</button>',
+    ],
+  ],
+  css: [
+    [
+      "Фокус с клавиатуры",
+      "",
+      "Добавьте в index.html ссылку или кнопку и измените её обводку при фокусе.",
+      "a:focus-visible, button:focus-visible { outline: 3px solid #673ab7; outline-offset: 4px; }",
+    ],
+    [
+      "Плавные переходы",
+      "",
+      "Измените длительность и добавьте правило для prefers-reduced-motion.",
+      "article { padding:16px; background:#ecdefa; transition:background-color .25s; } article:hover { background:#d9ed9c; }",
+    ],
+  ],
+  js: [
+    [
+      "Ввод в форме",
+      "",
+      "Покажите количество введённых символов.",
+      'const input=document.createElement("input"); input.setAttribute("aria-label","Название"); document.body.prepend(input); input.addEventListener("input", () => { document.querySelector("#output").textContent = input.value; });',
+    ],
+    [
+      "Данные JSON",
+      "",
+      "Добавьте второй элемент и обработайте ошибку при неверном JSON.",
+      'const raw = \'[{"title":"Афиша"}]\'; const works = JSON.parse(raw); document.querySelector("#output").textContent = works.map(work => work.title).join(", ");',
+    ],
+  ],
+  ts: [
+    [
+      "Необязательные поля",
+      "",
+      "Добавьте значение по умолчанию для отсутствующего описания.",
+      'type Work = {title:string; description?:string}; const work: Work = {title:"Афиша"}; document.querySelector("#output")!.textContent = work.description ?? work.title;',
+    ],
+    [
+      "Вспомогательные типы",
+      "",
+      "Выберите нужные поля карточки с помощью Pick.",
+      'type Work = {id:string; title:string; content:string}; type Card = Pick<Work, "title">; const card: Card={title:"Логотип"}; document.querySelector("#output")!.textContent=card.title;',
+    ],
+  ],
+  jsx: [
+    [
+      "Обновление массивов",
+      "",
+      "Добавьте кнопку удаления без изменения исходного массива.",
+      'import {useState} from "react"; export default function App(){ const [items,setItems]=useState(["Афиша"]); return <><p>{items.join(", ")}</p><button onClick={()=>setItems([...items,"Эскиз"])}>Добавить</button></>; }',
+    ],
+    [
+      "Общее состояние",
+      "",
+      "Сделайте так, чтобы две кнопки меняли одно и то же значение.",
+      'import {useState} from "react"; function Step({add}) { return <button onClick={add}>+1</button>; } export default function App(){ const [n,setN]=useState(0); return <><p>{n}</p><Step add={()=>setN(n+1)} /></>; }',
+    ],
+  ],
+  tsx: [
+    [
+      "Типизированные refs",
+      "",
+      "Передайте фокус полю при нажатии на кнопку.",
+      'import {useRef} from "react"; export default function App(){ const field=useRef<HTMLInputElement>(null); return <><input ref={field} aria-label="Проект" /><button onClick={()=>field.current?.focus()}>Фокус</button></>; }',
+    ],
+    [
+      "Типы действий редьюсера",
+      "",
+      "Добавьте типизированное действие сброса.",
+      'import {useReducer} from "react"; type Action={type:"increment"; amount:number}; function reducer(count:number,action:Action){return count+action.amount;} export default function App(){ const [count,dispatch]=useReducer(reducer,0); return <button onClick={()=>dispatch({type:"increment",amount:1})}>{count}</button>; }',
+    ],
+  ],
+};
+for (const course of courses) course.lessons.push(...extra[course.id]);
