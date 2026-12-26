@@ -1,0 +1,39 @@
+name: Desktop release
+on:
+  push:
+    tags: ['desktop-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build portable applications
+        run: |
+          npx --yes --package @electron/packager@20.3.1 electron-packager desktop 'Creative School Hub' --electron-version=45.8.2 --platform=win32,linux --arch=x64 --out=work/desktop-dist
+          mkdir -p work/desktop-release
+          cd work/desktop-dist
+          cp ../../desktop/README.md 'Creative School Hub-win32-x64/README.md'
+          cp ../../desktop/README.md 'Creative School Hub-linux-x64/README.md'
+          zip -qr ../desktop-release/Creative-School-Hub-Windows-x64.zip 'Creative School Hub-win32-x64'
+          tar -czf ../desktop-release/Creative-School-Hub-Linux-x64.tar.gz 'Creative School Hub-linux-x64'
+          cd ../desktop-release
+          unzip -tq Creative-School-Hub-Windows-x64.zip
+          tar -tzf Creative-School-Hub-Linux-x64.tar.gz > /dev/null
+          sha256sum Creative-School-Hub-Windows-x64.zip Creative-School-Hub-Linux-x64.tar.gz > SHA256SUMS.txt
+      - name: Publish verified archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if ! gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --draft --verify-tag --title "Creative School Hub Desktop ${RELEASE_TAG#desktop-v}" --notes "Portable Windows and Linux x64 builds. Extract the archive, open Creative School Hub, and enter your school site's HTTPS address. Internet access is required. These builds are unsigned. Archive checksums are in SHA256SUMS.txt."
+          fi
+          gh release upload "$RELEASE_TAG" work/desktop-release/* --clobber
+          gh release edit "$RELEASE_TAG" --draft=false
