@@ -82,7 +82,7 @@ export const readings: Record<string, Reading[]> = {
     [
       "Input constraints",
       "Енгізу шектеулері",
-      mdn + "HTML/Guides/Constraint_validation",
+      mdn + "Web/HTML/Guides/Constraint_validation",
       "Add a minimum length and try invalid values.",
       "Ең аз ұзындықты орнатып, қате мәндерді енгізіп көріңіз.",
     ],
@@ -163,14 +163,14 @@ export const readings: Record<string, Reading[]> = {
     [
       "Variables and DOM",
       "Айнымалылар және DOM",
-      mdn + "API/Node/textContent",
+      mdn + "Web/API/Node/textContent",
       "Change the name and add a greeting.",
       "Есімді өзгертіп, сәлемдесу қосыңыз.",
     ],
     [
       "Events",
       "Оқиғалар",
-      mdn + "API/EventTarget/addEventListener",
+      mdn + "Web/API/EventTarget/addEventListener",
       "Update the label on click.",
       "Басқанда жазуды жаңартыңыз.",
     ],
@@ -198,7 +198,7 @@ export const readings: Record<string, Reading[]> = {
     [
       "Creating elements",
       "Элементтер құру",
-      mdn + "API/Document/createElement",
+      mdn + "Web/API/Document/createElement",
       "Create one element per project.",
       "Әр жоба үшін элемент құрыңыз.",
     ],
@@ -219,7 +219,7 @@ export const readings: Record<string, Reading[]> = {
     [
       "Form input",
       "Форма енгізуі",
-      mdn + "API/Element/input_event",
+      mdn + "Web/API/Element/input_event",
       "Show how many characters were typed.",
       "Енгізілген таңбалар санын көрсетіңіз.",
     ],
