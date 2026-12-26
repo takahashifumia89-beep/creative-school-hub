@@ -171,7 +171,7 @@ export function InstallAppButton({
         <p
           id={guideId}
           role="status"
-          className="absolute left-0 top-full z-30 mt-2 w-52 max-w-[calc(100vw-3rem)] rounded-xl border bg-background p-3 text-sm text-foreground shadow-lg sm:left-auto sm:right-0"
+          className="fixed inset-x-4 bottom-4 z-30 rounded-xl border bg-background p-3 text-sm text-foreground shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:bottom-auto sm:top-full sm:mt-2 sm:w-52"
         >
           {t(guide[device])}
         </p>
