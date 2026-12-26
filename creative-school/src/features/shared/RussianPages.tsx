@@ -4,7 +4,7 @@ import { SparkLanding } from "@/platform/SparkSpotlight";
 import { EditorLauncher } from "@/platform/EditorLauncher";
 import { LanguageSwitcher, L, useLocale } from "@/platform/locale";
 import { useCopy } from "@/platform/copy";
-import { ArrowRight, ChevronDown, Download, Moon, Sun } from "lucide-react";
+import { ArrowRight, Moon, Sun } from "lucide-react";
 import { Link } from "wouter";
 import { Logo } from "@/features/shared/Logo";
 export function LandingPage({
@@ -34,65 +34,7 @@ export function LandingPage({
         <Logo light={isDark} />
         <LanguageSwitcher />
         <div className="cs-landing-actions flex items-center gap-3">
-          <details className="relative">
-            <summary className="flex cursor-pointer list-none items-center gap-1 rounded-full border px-3 py-2 text-sm font-semibold">
-              <Download size={14} />
-              {t(L("Приложение", "Install app", "Қолданба"))}
-              <ChevronDown size={13} />
-            </summary>
-            <div className="absolute right-0 top-full z-20 mt-2 grid w-56 max-w-[calc(100vw-3rem)] gap-1 rounded-xl border bg-background p-2 text-sm shadow-lg">
-              <a
-                className="rounded-lg p-2 hover:bg-muted"
-                href="https://github.com/takahashifumia89-beep/creative-school-hub/releases/latest/download/Creative-School-Hub-Windows-x64-Setup.exe"
-              >
-                Windows · Setup.exe
-              </a>
-              <a
-                className="rounded-lg p-2 hover:bg-muted"
-                href="https://github.com/takahashifumia89-beep/creative-school-hub/releases/latest/download/Creative-School-Hub-Linux-amd64.deb"
-              >
-                Debian / Ubuntu / Kali · .deb
-              </a>
-              <a
-                className="rounded-lg p-2 hover:bg-muted"
-                href="https://github.com/takahashifumia89-beep/creative-school-hub/releases/latest/download/Creative-School-Hub-macOS-arm64.dmg"
-              >
-                Mac · Apple Silicon
-              </a>
-              <a
-                className="rounded-lg p-2 hover:bg-muted"
-                href="https://github.com/takahashifumia89-beep/creative-school-hub/releases/latest/download/Creative-School-Hub-macOS-x64.dmg"
-              >
-                Mac · Intel
-              </a>
-              <InstallAppButton showLabel />
-              <details className="rounded-lg p-2">
-                <summary className="cursor-pointer font-medium">
-                  Android / iPhone
-                </summary>
-                <ul className="mt-2 grid gap-2 text-muted-foreground">
-                  <li>
-                    {t(
-                      L(
-                        "Android · Chrome → ⋮ → Установить приложение",
-                        "Android · Chrome → ⋮ → Install app",
-                        "Android · Chrome → ⋮ → Қолданбаны орнату",
-                      ),
-                    )}
-                  </li>
-                  <li>
-                    {t(
-                      L(
-                        "iPhone · Safari → Поделиться → На экран «Домой»",
-                        "iPhone · Safari → Share → Add to Home Screen",
-                        "iPhone · Safari → Бөлісу → Басты экранға қосу",
-                      ),
-                    )}
-                  </li>
-                </ul>
-              </details>
-            </div>
-          </details>
+          <InstallAppButton showLabel />
           <button
             onClick={onTheme}
             aria-label={
