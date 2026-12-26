@@ -47,8 +47,26 @@ jobs:
           path: work/desktop-installers/*-Setup.exe
           if-no-files-found: error
 
+  mac:
+    runs-on: macos-15
+    strategy:
+      matrix:
+        arch: [arm64, x64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and verify disk image
+        run: bash desktop/scripts/build-dmg.sh "${{ matrix.arch }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-installer-${{ matrix.arch }}
+          path: work/desktop-installers/*.dmg
+          if-no-files-found: error
+
   publish:
-    needs: [linux, windows]
+    needs: [linux, windows, mac]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -63,9 +81,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          (cd installers && sha256sum *.deb *.exe > SHA256SUMS.txt)
+          (cd installers && sha256sum *.deb *.exe *.dmg > SHA256SUMS.txt)
           if ! gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
-            gh release create "$RELEASE_TAG" --draft --verify-tag --title "Creative School Hub Desktop ${RELEASE_TAG#desktop-v}" --notes "Run Setup.exe on Windows or open the .deb with the package installer on Debian or Ubuntu. Creative School Hub opens directly from the application menu. Internet access is required. Installers are unsigned. SHA256SUMS.txt lists their checksums."
+            gh release create "$RELEASE_TAG" --draft --verify-tag --title "Creative School Hub Desktop ${RELEASE_TAG#desktop-v}" --notes "Run Setup.exe on Windows or open the .deb with the package installer on Debian, Ubuntu or Kali Linux x64. On Mac, choose the disk image for Apple Silicon or Intel. Mac builds are not notarized. Creative School Hub opens directly from the application menu. Internet access is required. Windows and Linux installers are unsigned. SHA256SUMS.txt lists their checksums."
           fi
           gh release upload "$RELEASE_TAG" installers/* --clobber
           gh release edit "$RELEASE_TAG" --draft=false --latest
