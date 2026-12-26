@@ -333,6 +333,10 @@ test("new design elements export gradients and persist custom polygon settings",
   await page.getByRole("button", { name: "Сердце", exact: true }).click();
   await page.getByLabel("Градиентная заливка", { exact: true }).check();
   await page.getByLabel("Второй цвет", { exact: true }).fill("#00ff00");
+  await page
+    .locator("summary")
+    .filter({ hasText: /^Экспорт$/ })
+    .click();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "SVG", exact: true }).click();
   const file = await download;

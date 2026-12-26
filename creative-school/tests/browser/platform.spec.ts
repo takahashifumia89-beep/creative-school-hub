@@ -180,10 +180,9 @@ test("three languages, keyboard navigation and responsive landing", async ({
   await expect(page.locator("h1")).toContainText("A place for");
   await page.getByRole("button", { name: "ҚАЗ", exact: true }).click();
   await expect(page.locator("h1 span")).toContainText("идеяларыңызға");
-  await expect(page.locator("section.border-y").first()).toHaveCSS(
-    "border-top-width",
-    "1px",
-  );
+  await expect(
+    page.getByRole("heading", { name: "Студиялар", exact: true }),
+  ).toBeVisible();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "kk");
   await page.setViewportSize({ width: 390, height: 844 });
