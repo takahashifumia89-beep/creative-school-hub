@@ -32,6 +32,15 @@ jobs:
         with:
           node-version: 22
       - run: npx --yes electron-builder@26.18.0 --win nsis --x64 --publish never
+      - name: Verify silent installation
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'creative-school-smoke'
+          $setup = Resolve-Path '../work/desktop-installers/Creative-School-Hub-Windows-x64-Setup.exe'
+          $process = Start-Process $setup -ArgumentList "/S /D=$target" -Wait -PassThru
+          if ($process.ExitCode -ne 0 -or -not (Test-Path (Join-Path $target 'Creative School Hub.exe'))) {
+            throw "The installer did not create the application executable."
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-installer

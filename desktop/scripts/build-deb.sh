@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 022
 cd "$(dirname "$0")/../.."
 
 app='Creative School Hub'
@@ -39,5 +40,6 @@ Terminal=false
 StartupWMClass=$app
 ENTRY
 
+chmod -R a+rX "$assembly"
 dpkg-deb -Zgzip -z3 --root-owner-group --build "$assembly" "$output/Creative-School-Hub-Linux-amd64.deb"
 dpkg-deb --info "$output/Creative-School-Hub-Linux-amd64.deb"
