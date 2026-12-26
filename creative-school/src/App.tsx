@@ -1,3 +1,4 @@
+import { InstallAppButton } from "@/platform/install-app";
 import { SessionProvider, useSession } from "@/platform/session";
 import { PageLoading } from "@/platform/PageLoading";
 import { LanguageSwitcher, L, useLocale } from "@/platform/locale";
@@ -440,6 +441,7 @@ function AppShell({
                 ⌘ K
               </span>
             </button>
+            <InstallAppButton />
             <LanguageSwitcher />
             <ThemeToggle isDark={isDark} onToggle={onToggle} />
             <Link
