@@ -7,7 +7,7 @@ import {
   Play,
   RotateCcw,
 } from "lucide-react";
-import { Link } from "wouter";
+import { readingFor } from "./web-sources";
 import { L, useLocale } from "@/platform/locale";
 import {
   courses,
@@ -56,20 +56,14 @@ export default function ProgrammingPage() {
   const track = courses[course];
   const current = track.lessons[lesson];
   const id = track.id + ":" + lesson;
+  const reading = readingFor(track.id, lesson, current[0], current[2]);
   return (
-    <main className="frontend-page">
+    <div className="frontend-page">
       <div className="frontend-top">
         <div>
-          <Link href="/">← Creative School Hub</Link>
           <h1>
             <Code2 />
-            {t(
-              L(
-                "Фронтенд-разработка",
-                "Frontend development",
-                "Фронтенд әзірлеу",
-              ),
-            )}
+            {t(L("Веб-разработка", "Web development", "Веб-әзірлеу"))}
           </h1>
         </div>
         <button
@@ -117,26 +111,29 @@ export default function ProgrammingPage() {
                     : L("Начальный уровень", "Beginner", "Бастапқы деңгей"),
                 )}
               </h2>
-              {track.lessons.slice(start, start + 4).map(([name], offset) => {
-                const index = start + offset;
-                return (
-                  <button
-                    key={name}
-                    aria-current={index === lesson ? "step" : undefined}
-                    onClick={() => setLesson(index)}
-                  >
-                    <span>
-                      {index + 1}. {name}
-                    </span>
-                    {done.includes(track.id + ":" + index) && (
-                      <Check
-                        size={15}
-                        aria-label={t(L("Пройдено", "Completed", "Аяқталды"))}
-                      />
-                    )}
-                  </button>
-                );
-              })}
+              {track.lessons
+                .slice(start, start ? undefined : 4)
+                .map(([name], offset) => {
+                  const index = start + offset;
+                  return (
+                    <button
+                      key={name}
+                      aria-current={index === lesson ? "step" : undefined}
+                      onClick={() => setLesson(index)}
+                    >
+                      <span>
+                        {index + 1}.{" "}
+                        {t(readingFor(track.id, index, name, "").title)}
+                      </span>
+                      {done.includes(track.id + ":" + index) && (
+                        <Check
+                          size={15}
+                          aria-label={t(L("Пройдено", "Completed", "Аяқталды"))}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
             </section>
           ))}
         </aside>
@@ -145,11 +142,28 @@ export default function ProgrammingPage() {
             <p className="frontend-meta">
               {track.title} · {lesson + 1}/{track.lessons.length}
             </p>
-            <h2>{current[0]}</h2>
-            <p>{current[1]}</p>
+            <h2>{t(reading.title)}</h2>
+            <p>
+              <a
+                className="underline"
+                href={reading.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t(
+                  L(
+                    "Сначала прочитайте документацию",
+                    "Read the documentation first",
+                    "Алдымен құжаттаманы оқыңыз",
+                  ),
+                )}
+                {" ↗ "}
+                {new URL(reading.url).hostname}
+              </a>
+            </p>
             <p>
               <strong>{t(L("Попробуйте", "Try it", "Байқап көріңіз"))}.</strong>{" "}
-              {current[2]}
+              {t(reading.task)}
             </p>
           </section>
           <Playground
@@ -192,7 +206,7 @@ export default function ProgrammingPage() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 
