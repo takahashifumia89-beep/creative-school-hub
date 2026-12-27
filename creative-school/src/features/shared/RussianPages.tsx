@@ -72,13 +72,7 @@ export function LandingPage({
       <section className="cs-landing-hero relative z-10 mx-auto grid max-w-[1280px] items-center gap-12 px-6 pb-20 pt-16 sm:px-12 lg:grid-cols-[1.08fr_.92fr] lg:px-16 lg:pb-32 lg:pt-24">
         <div>
           <h1 className="max-w-3xl font-display text-[clamp(3.8rem,8vw,8.4rem)] font-medium leading-[.88] tracking-[-.08em]">
-            {t(
-              L(
-                "Creative School — место для",
-                "Creative School — a place for",
-                "Creative School — идеяларыңызға арналған орын",
-              ),
-            )}
+            {tx("Место для")}
             <br />
             <span className="text-primary">{tx("ваших идей.")}</span>
           </h1>
