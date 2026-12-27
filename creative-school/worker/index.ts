@@ -48,6 +48,30 @@ const json = (data: unknown, status = 200, headers: HeadersInit = {}) =>
       ...headers,
     },
   });
+export function seoResponse(req: Request) {
+  const url = new URL(req.url);
+  if (req.method !== "GET" && req.method !== "HEAD") return;
+  const headers = {
+    "Cache-Control": "public, max-age=3600",
+    "X-Content-Type-Options": "nosniff",
+  };
+  if (url.pathname === "/robots.txt")
+    return new Response(
+      req.method === "HEAD"
+        ? null
+        : `User-agent: *\nAllow: /\n\nSitemap: ${url.origin}/sitemap.xml\n`,
+      { headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" } },
+    );
+  if (url.pathname === "/sitemap.xml") {
+    const paths = ["/", "/spark", "/wall", "/layout-practice", "/programming"];
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths
+      .map((path) => `  <url><loc>${url.origin}${path}</loc></url>`)
+      .join("\n")}\n</urlset>\n`;
+    return new Response(req.method === "HEAD" ? null : xml, {
+      headers: { ...headers, "Content-Type": "application/xml; charset=utf-8" },
+    });
+  }
+}
 const fail = (error: string, status = 400) => json({ error }, status);
 const cookie = (token: string, seconds = 2592000) =>
   `cs_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${seconds}`;
@@ -889,6 +913,8 @@ async function route(req: Request, env: Env): Promise<Response> {
 }
 export default {
   async fetch(req: Request, env: Env) {
+    const seo = seoResponse(req);
+    if (seo) return seo;
     if (
       req.method === "GET" &&
       new URL(req.url).pathname === "/api/frontend-preview"
