@@ -12,8 +12,14 @@ export async function readWall(
   preview = false,
 ): Promise<WallBoard> {
   const current = wallWeek();
+  const candidate = /^\d{4}-\d{2}-\d{2}$/.test(selected)
+    ? new Date(selected + "T00:00:00Z")
+    : null;
   const week =
-    /^\d{4}-\d{2}-\d{2}$/.test(selected) && selected < current
+    candidate &&
+    Number.isFinite(candidate.getTime()) &&
+    wallWeek(candidate) === selected &&
+    selected < current
       ? selected
       : current;
   const [rows, archive] = await Promise.all([

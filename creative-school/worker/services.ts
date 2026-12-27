@@ -87,7 +87,7 @@ export async function serviceRoute(
     const d = p.data;
     const result = await db
       .prepare(
-        "UPDATE service_offers SET title=?,description=?,category=?,price=?,days=?,revisions=?,deliverables=?,active=?,version=version+1,updated_at=? WHERE id=? AND seller_id=? AND version=?",
+        "UPDATE service_offers SET title=?,description=?,category=?,price=?,days=?,revisions=?,deliverables=?,active=?,version=version+1,updated_at=? WHERE id=? AND seller_id=? AND version=? AND (?=0 OR moderation_hidden=0)",
       )
       .bind(
         d.title,
@@ -102,6 +102,7 @@ export async function serviceRoute(
         offer[1],
         uid,
         version.data,
+        +d.active,
       )
       .run();
     return result.meta.changes ? reply({ ok: true }) : fail("CONFLICT", 409);

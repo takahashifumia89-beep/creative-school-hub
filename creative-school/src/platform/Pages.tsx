@@ -1,3 +1,4 @@
+import { ContentReport } from "./ContentReport";
 import { useEffect, useState, useRef } from "react";
 import { Link } from "wouter";
 import { api, download, message, type Project, type User } from "./client";
@@ -281,6 +282,7 @@ function PublicCase({ id }: { id: string }) {
         <h1>{p.title}</h1>
       </header>
       <Preview project={p} />
+      <ContentReport key={p.id} kind="project" target={p.id} />
       {p.description && (
         <div className="cs-public-story">
           {!structured ? (

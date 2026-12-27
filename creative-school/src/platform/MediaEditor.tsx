@@ -1,3 +1,4 @@
+import { MediaSourceDownloads } from "./MediaSourceDownloads";
 import ImageWorkbench from "./media-image-editor";
 import VideoWorkbench from "./media-video-editor";
 import "./media-workspace.css";
@@ -14,17 +15,22 @@ export default function MediaEditor({
   onChange: (value: unknown) => void;
   cacheScope?: string;
 }) {
-  return kind === "image" ? (
-    <ImageWorkbench
-      value={value as ImageDoc}
-      onChange={onChange}
-      scope={cacheScope}
-    />
-  ) : (
-    <VideoWorkbench
-      value={value as VideoDoc}
-      onChange={onChange}
-      scope={cacheScope}
-    />
+  const video = kind === "video" ? (value as VideoDoc) : null;
+  const files = video
+    ? [...video.clips, ...(video.soundtrack ? [video.soundtrack] : [])]
+    : [value as ImageDoc];
+  return (
+    <>
+      <MediaSourceDownloads files={files} scope={cacheScope} />
+      {video ? (
+        <VideoWorkbench value={video} onChange={onChange} scope={cacheScope} />
+      ) : (
+        <ImageWorkbench
+          value={value as ImageDoc}
+          onChange={onChange}
+          scope={cacheScope}
+        />
+      )}
+    </>
   );
 }

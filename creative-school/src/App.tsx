@@ -1,3 +1,4 @@
+import { ModerationQueue } from "@/platform/ModerationQueue";
 import { safeReturnPath } from "@/platform/navigation";
 import { FloatingAssistant } from "@/platform/FloatingAssistant";
 import { InstallAppButton } from "@/platform/install-app";
@@ -512,6 +513,7 @@ function Admin() {
             ))}
         </div>
       )}
+      {data && <ModerationQueue />}
     </div>
   );
 }
