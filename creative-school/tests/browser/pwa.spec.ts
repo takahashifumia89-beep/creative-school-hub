@@ -64,3 +64,32 @@ test("iPhone and Android get the matching install action without a platform menu
     "true",
   );
 });
+
+test("Android desktop mode keeps the browser install flow", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "userAgent", {
+      value:
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/132.0.0.0 Safari/537.36",
+    });
+    Object.defineProperty(navigator, "maxTouchPoints", { value: 5 });
+    Object.defineProperty(navigator, "userAgentData", {
+      value: {
+        platform: "Linux",
+        mobile: false,
+        getHighEntropyValues: async () => ({
+          architecture: "x86",
+          bitness: "64",
+        }),
+      },
+    });
+  });
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Установить приложение", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText(
+    "Добавить на главный экран",
+  );
+});
