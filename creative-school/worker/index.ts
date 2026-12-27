@@ -1,3 +1,4 @@
+import { reportContent, reviewReports } from "./moderation";
 import { readWall, addWallTile, removeWallTile } from "./wall";
 import { frontendPreview } from "./frontend-preview";
 import { workspaceIndex } from "./workspace";
@@ -488,6 +489,12 @@ async function route(req: Request, env: Env): Promise<Response> {
     return (await serviceRoute(db, path, method, b, null))!;
   if (!user) return fail("UNAUTHORIZED", 401);
   const uid = String(user.id);
+  if (path === "/api/reports" && method === "POST") {
+    if (!(await limit(db, `report:${uid}`, 10, 86400)))
+      return fail("RATE_LIMIT", 429);
+    return reportContent(db, uid, b);
+  }
+  if (path === "/api/admin/reports") return reviewReports(db, uid, method, b);
   if (path === "/api/wall" && method === "POST") {
     const error = await addWallTile(db, uid, b);
     return error
@@ -753,11 +760,11 @@ async function route(req: Request, env: Env): Promise<Response> {
         !validDocument(p.kind as ProjectKind, content as string | null)
       )
         return fail("INVALID_DOCUMENT");
-      const status = ["draft", "published", "archived"].includes(
-          String(b.status),
-        )
-          ? b.status
-          : p.status,
+      const status =
+          p.status !== "blocked" &&
+          ["draft", "published", "archived"].includes(String(b.status))
+            ? b.status
+            : p.status,
         visibility = ["private", "public", "unlisted"].includes(
           String(b.visibility),
         )

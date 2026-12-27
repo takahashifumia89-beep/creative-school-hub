@@ -766,6 +766,24 @@ function StudioDocument({
           </button>
         </div>
       )}
+      {ready &&
+        draft.id &&
+        new URLSearchParams(window.location.search).has("lesson") && (
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <Link className="studio-action" href="/projects">
+              {t(
+                L(
+                  "Сохранённая работа в проектах",
+                  "Saved work in Projects",
+                  "Сақталған жұмыс жобаларда",
+                ),
+              )}
+            </Link>
+            <Link className="studio-action" href="/portfolio">
+              {t(L("Оформить кейс", "Build a case study", "Кейс жасау"))}
+            </Link>
+          </div>
+        )}
       {ready && draft.description && (
         <details className="cs-studio-brief">
           <summary>

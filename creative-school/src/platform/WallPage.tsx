@@ -1,3 +1,4 @@
+import { ContentReport } from "./ContentReport";
 import {
   useCallback,
   useEffect,
@@ -50,7 +51,9 @@ export default function WallPage() {
   const { t, lang } = useLocale();
   const { user } = useSession();
   const [board, setBoard] = useState<WallBoard | null>(null);
-  const [week, setWeek] = useState("");
+  const [week, setWeek] = useState(
+    () => new URLSearchParams(window.location.search).get("week") ?? "",
+  );
   const [slot, setSlot] = useState<number | null>(null);
   const [ink, setInk] = useState<WallStroke[]>([]);
   const [color, setColor] = useState<(typeof wallColors)[number]>(
@@ -276,7 +279,11 @@ export default function WallPage() {
               const tile = board.tiles.find((item) => item.slot === index);
               if (tile)
                 return (
-                  <figure key={index} className="wall-piece">
+                  <figure
+                    key={index}
+                    className="wall-piece"
+                    id={`wall-${index}`}
+                  >
                     <svg
                       viewBox={`0 0 ${wallSize} ${wallSize}`}
                       role="img"
@@ -284,6 +291,14 @@ export default function WallPage() {
                     >
                       <Ink strokes={tile.strokes} />
                     </svg>
+                    {!tile.mine && (
+                      <ContentReport
+                        compact
+                        key={board.week + ":" + index}
+                        kind="wall"
+                        target={board.week + ":" + index}
+                      />
+                    )}
                     <figcaption>{tile.author}</figcaption>
                   </figure>
                 );
