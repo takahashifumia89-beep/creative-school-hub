@@ -6,7 +6,10 @@ import { DesignArtwork } from "./DesignArtwork";
 import { layoutChallenges } from "./layout-challenges";
 import { assessLayout } from "./layout-similarity";
 import { L, useLocale } from "./locale";
+import { useSession } from "./session";
+import { api, ApiError, message, type Project } from "./client";
 import { designSchema } from "./schema";
+import { layoutPracticeStorageKeys } from "./layout-practice-storage";
 import "./layout-practice.css";
 
 type Challenge = (typeof layoutChallenges)[number];
@@ -28,8 +31,17 @@ function load(key: string, challenge: Challenge): DesignDoc {
   return blank(challenge);
 }
 
+function hasStoredDraft(key: string): boolean {
+  try {
+    return localStorage.getItem(key) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export default function LayoutPractice() {
-  const { t } = useLocale();
+  const { t } = useLocale(),
+    { user, loading: sessionLoading } = useSession();
   const [index, setIndex] = useState(0);
   const challenge = layoutChallenges[index];
   return (
@@ -53,8 +65,10 @@ export default function LayoutPractice() {
       </header>
       <h1>{t(L("Повтори макет", "Recreate the Layout", "Макетті қайтала"))}</h1>
       <Practice
-        key={challenge.id}
+        key={`${challenge.id}:${user?.id ?? "guest"}`}
         challenge={challenge}
+        user={user}
+        sessionLoading={sessionLoading}
         next={
           index < layoutChallenges.length - 1
             ? () => setIndex(index + 1)
@@ -67,15 +81,38 @@ export default function LayoutPractice() {
 
 function Practice({
   challenge,
+  user,
+  sessionLoading,
   next,
 }: {
   challenge: Challenge;
+  user: ReturnType<typeof useSession>["user"];
+  sessionLoading: boolean;
   next?: () => void;
 }) {
   const { t } = useLocale();
-  const key = "csh-layout-practice:" + challenge.id;
+  const { draft: key, project: projectKey } = layoutPracticeStorageKeys(
+    challenge.id,
+    user?.id,
+  );
   const [draft, setDraft] = useState(() => load(key, challenge));
   const latest = useRef(draft);
+  const project = useRef<Project | null>(null);
+  const dirty = useRef(false);
+  const creationId = useRef(crypto.randomUUID());
+  const lastSaved = useRef("");
+  const saveQueue = useRef(Promise.resolve());
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [ready, setReady] = useState(!sessionLoading);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">(
+    "idle",
+  );
+  const [saveError, setSaveError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [recoveryConflict, setRecoveryConflict] = useState<{
+    local: DesignDoc;
+    remote: DesignDoc;
+  } | null>(null);
   const [revision, setRevision] = useState(0);
   const [overlay, setOverlay] = useState(false);
   const [opacity, setOpacity] = useState(50);
@@ -84,27 +121,301 @@ function Practice({
   );
 
   useEffect(() => {
-    const save = () => {
+    if (sessionLoading) return;
+    let active = true;
+    setReady(!user);
+    setLoadError("");
+    setRecoveryConflict(null);
+    project.current = null;
+    dirty.current = false;
+    lastSaved.current = "";
+    if (!user || !projectKey) return;
+    void (async () => {
+      try {
+        let id: string | null = null;
+        try {
+          id = localStorage.getItem(projectKey);
+        } catch {
+          // The database remains available when browser storage is disabled.
+        }
+        let loadedProject = false;
+        if (id && /^[a-f0-9-]{36}$/i.test(id)) {
+          try {
+            const saved = await api<Project>(`/projects/${id}`);
+            if (saved.kind !== "design" || !saved.content)
+              throw new Error("INVALID_DOCUMENT");
+            const parsed = designSchema.safeParse(JSON.parse(saved.content));
+            if (!parsed.success) throw new Error("INVALID_DOCUMENT");
+            loadedProject = true;
+            if (active) {
+              project.current = saved;
+              const local = latest.current;
+              const localContent = JSON.stringify(local);
+              lastSaved.current = saved.content;
+              if (hasStoredDraft(key) && localContent !== saved.content) {
+                setRecoveryConflict({ local, remote: parsed.data });
+              } else {
+                latest.current = parsed.data;
+                setDraft(parsed.data);
+              }
+            }
+          } catch (error) {
+            if (!(error instanceof ApiError && error.status === 404))
+              throw error;
+            try {
+              localStorage.removeItem(projectKey);
+            } catch {
+              // A removed local reference does not affect the account data.
+            }
+          }
+        }
+        if (!loadedProject) {
+          const existing = await api<Project>(
+            `/layout-practice/${challenge.id}`,
+          );
+          if (existing.kind !== "design" || !existing.content)
+            throw new Error("INVALID_DOCUMENT");
+          const parsed = designSchema.safeParse(JSON.parse(existing.content));
+          if (!parsed.success) throw new Error("INVALID_DOCUMENT");
+          if (active) {
+            project.current = existing;
+            lastSaved.current = existing.content;
+            const local = latest.current;
+            if (
+              hasStoredDraft(key) &&
+              JSON.stringify(local) !== existing.content
+            ) {
+              setRecoveryConflict({ local, remote: parsed.data });
+            } else {
+              latest.current = parsed.data;
+              setDraft(parsed.data);
+            }
+            try {
+              localStorage.setItem(projectKey, existing.id);
+            } catch {
+              // The account remains the source of truth without browser storage.
+            }
+          }
+        }
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) {
+          if (active) setLoadError("");
+          return;
+        }
+        if (active) setLoadError(t(message(error)));
+      } finally {
+        if (active) setReady(true);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [user, sessionLoading, projectKey, challenge.id, loadAttempt, t]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const saveLocal = () => {
+      if (user && projectKey && !dirty.current) return;
       try {
         const value = JSON.stringify(latest.current);
         if (value.length <= 200000) localStorage.setItem(key, value);
-      } catch {}
+      } catch {
+        // Account saves still work when local storage is unavailable.
+      }
+    };
+    const timer = window.setTimeout(() => {
+      saveLocal();
+      if (!user || !projectKey || loadError || recoveryConflict) return;
+      setSaveError("");
+      saveQueue.current = saveQueue.current
+        .then(async () => {
+          const content = JSON.stringify(latest.current);
+          if (content === lastSaved.current) {
+            if (project.current) setSaveState("saved");
+            return;
+          }
+          if (
+            !project.current &&
+            !latest.current.shapes.length &&
+            latest.current.bg === "#f6f1e7"
+          )
+            return;
+          setSaveState("saving");
+          if (!project.current) {
+            const created = await api<Project>("/projects", "POST", {
+              clientId: creationId.current,
+              title:
+                `${t(L("Повтори макет", "Recreate the Layout", "Макетті қайтала"))}: ${t(challenge.title)}`.slice(
+                  0,
+                  120,
+                ),
+              description: `layout-practice:${challenge.id}`,
+              kind: "design",
+              content,
+            });
+            project.current = created;
+            try {
+              localStorage.setItem(projectKey, created.id);
+            } catch {
+              // The project ID will be rediscovered through the account's project list if needed.
+            }
+          } else {
+            project.current = await api<Project>(
+              `/projects/${project.current.id}`,
+              "PATCH",
+              { content, version: project.current.version },
+            );
+          }
+          lastSaved.current = content;
+          setSaveState("saved");
+        })
+        .catch((error: unknown) => {
+          setSaveState("idle");
+          setSaveError(t(message(error)));
+        });
+    }, 1200);
+    const save = () => {
+      window.clearTimeout(timer);
+      saveLocal();
     };
     window.addEventListener("pagehide", save);
     return () => {
+      window.clearTimeout(timer);
       window.removeEventListener("pagehide", save);
-      save();
+      saveLocal();
     };
-  }, [key]);
+  }, [
+    challenge,
+    draft,
+    key,
+    projectKey,
+    ready,
+    t,
+    user,
+    loadError,
+    recoveryConflict,
+  ]);
+
+  useEffect(() => {
+    if (!sessionLoading) return;
+    setReady(false);
+  }, [sessionLoading]);
+
+  if (!ready)
+    return (
+      <p role="status">
+        {t(
+          L(
+            "Загружаем макет из вашего аккаунта…",
+            "Loading your layout from your account…",
+            "Макет аккаунтыңыздан жүктелуде…",
+          ),
+        )}
+      </p>
+    );
+  if (user && loadError)
+    return (
+      <p className="layout-practice-result" role="alert">
+        {loadError}
+        <button type="button" onClick={() => setLoadAttempt((n) => n + 1)}>
+          {t(L("Повторить загрузку", "Retry loading", "Қайта жүктеу"))}
+        </button>
+      </p>
+    );
 
   function change(doc: DesignDoc) {
+    dirty.current = true;
     latest.current = doc;
     setDraft(doc);
     setResult(null);
   }
 
+  function chooseRecovery(doc: DesignDoc) {
+    const isLocal = recoveryConflict?.local === doc;
+    dirty.current = isLocal;
+    latest.current = doc;
+    setDraft(doc);
+    setRecoveryConflict(null);
+  }
+
+  if (recoveryConflict)
+    return (
+      <div className="layout-practice-result" role="alert">
+        <p>
+          {t(
+            L(
+              "Локальный черновик отличается от версии в аккаунте. Выберите, какой вариант открыть.",
+              "The local draft differs from the account version. Choose which one to open.",
+              "Жергілікті нобай аккаунттағы нұсқадан өзгеше. Қай нұсқаны ашуды таңдаңыз.",
+            ),
+          )}
+        </p>
+        <button
+          type="button"
+          onClick={() => chooseRecovery(recoveryConflict.local)}
+        >
+          {t(
+            L(
+              "Открыть локальный черновик",
+              "Open local draft",
+              "Жергілікті нобайды ашу",
+            ),
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => chooseRecovery(recoveryConflict.remote)}
+        >
+          {t(
+            L(
+              "Открыть версию аккаунта",
+              "Open account version",
+              "Аккаунт нұсқасын ашу",
+            ),
+          )}
+        </button>
+      </div>
+    );
+
   return (
     <div className="layout-practice-grid">
+      {(loadError || saveError) && (
+        <p className="layout-practice-result" role="alert">
+          {loadError || saveError}
+          {loadError && (
+            <button type="button" onClick={() => setLoadAttempt((n) => n + 1)}>
+              {t(L("Повторить загрузку", "Retry loading", "Қайта жүктеу"))}
+            </button>
+          )}
+        </p>
+      )}
+      {user && (
+        <p className="layout-practice-result" role="status">
+          {saveState === "saving"
+            ? t(
+                L(
+                  "Сохраняем в аккаунт…",
+                  "Saving to your account…",
+                  "Аккаунтқа сақталуда…",
+                ),
+              )
+            : saveState === "saved"
+              ? t(
+                  L(
+                    "Сохранено в аккаунте",
+                    "Saved to your account",
+                    "Аккаунтқа сақталды",
+                  ),
+                )
+              : t(
+                  L(
+                    "Изменения сохраняются в аккаунт",
+                    "Changes are saved to your account",
+                    "Өзгерістер аккаунтқа сақталады",
+                  ),
+                )}
+        </p>
+      )}
       <aside className="layout-reference">
         <div className="layout-practice-title">
           <h2>{t(L("Образец", "Reference", "Үлгі"))}</h2>

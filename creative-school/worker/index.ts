@@ -489,6 +489,18 @@ async function route(req: Request, env: Env): Promise<Response> {
     return (await serviceRoute(db, path, method, b, null))!;
   if (!user) return fail("UNAUTHORIZED", 401);
   const uid = String(user.id);
+  const layoutPracticeMatch = path.match(
+    /^\/api\/layout-practice\/([a-z0-9-]{1,40})$/,
+  );
+  if (layoutPracticeMatch && method === "GET") {
+    const project = await db
+      .prepare(
+        "SELECT * FROM projects WHERE owner_id=? AND kind='design' AND description=?",
+      )
+      .bind(uid, `layout-practice:${layoutPracticeMatch[1]}`)
+      .first();
+    return project ? json(project) : fail("NOT_FOUND", 404);
+  }
   if (path === "/api/reports" && method === "POST") {
     if (!(await limit(db, `report:${uid}`, 10, 86400)))
       return fail("RATE_LIMIT", 429);
