@@ -685,7 +685,7 @@ export default function VideoWorkbench({
       setImporting(false);
     }
   }
-  async function exportVideo() {
+  async function exportVideo(format: "webm" | "mp4" = "webm") {
     if (!value.clips.length || busy) return;
     setError("");
     stop();
@@ -720,11 +720,15 @@ export default function VideoWorkbench({
       );
       return;
     }
-    const mime = [
-      "video/webm;codecs=vp9,opus",
-      "video/webm;codecs=vp8,opus",
-      "video/webm",
-    ].find(
+    const mime = (
+      format === "mp4"
+        ? ["video/mp4;codecs=avc1.420034,mp4a.40.2", "video/mp4"]
+        : [
+            "video/webm;codecs=vp9,opus",
+            "video/webm;codecs=vp8,opus",
+            "video/webm",
+          ]
+    ).find(
       (m) =>
         typeof MediaRecorder !== "undefined" &&
         MediaRecorder.isTypeSupported(m),
@@ -737,9 +741,9 @@ export default function VideoWorkbench({
       setError(
         t(
           L(
-            "Браузер не поддерживает WebM-экспорт с аудио. Используйте актуальный Chrome или Edge.",
-            "Browser does not support WebM export with audio. Use a current Chrome or Edge.",
-            "Браузер дыбысты WebM экспортын қолдамайды. Жаңа Chrome не Edge қолданыңыз.",
+            "Браузер не может экспортировать этот формат со звуком. Попробуйте другой формат или браузер.",
+            "This browser cannot export this format with audio. Try another format or browser.",
+            "Браузер бұл пішімді дыбыспен экспорттай алмайды. Басқа пішім не браузер қолданып көріңіз.",
           ),
         ),
       );
@@ -1007,17 +1011,14 @@ export default function VideoWorkbench({
         throw new DOMException("Aborted", "AbortError");
       const exported = new Blob(chunks, { type: mime });
       const signature = new Uint8Array(
-        await exported.slice(0, 4).arrayBuffer(),
+        await exported.slice(0, 8).arrayBuffer(),
       );
-      if (
-        signature.length !== 4 ||
-        signature[0] !== 0x1a ||
-        signature[1] !== 0x45 ||
-        signature[2] !== 0xdf ||
-        signature[3] !== 0xa3
-      )
+      const expected =
+        format === "mp4" ? [0x66, 0x74, 0x79, 0x70] : [0x1a, 0x45, 0xdf, 0xa3];
+      const offset = format === "mp4" ? 4 : 0;
+      if (!expected.every((byte, index) => signature[offset + index] === byte))
         throw Error("EMPTY_EXPORT");
-      download("creative-school.webm", exported);
+      download(`creative-school.${format}`, exported);
       setProgress(100);
     } catch {
       if (exportError === "SIZE")
@@ -1164,6 +1165,18 @@ export default function VideoWorkbench({
         >
           WebM ↓
         </button>
+        {typeof MediaRecorder !== "undefined" &&
+          (MediaRecorder.isTypeSupported(
+            "video/mp4;codecs=avc1.420034,mp4a.40.2",
+          ) ||
+            MediaRecorder.isTypeSupported("video/mp4")) && (
+            <button
+              disabled={disabled || !value.clips.length}
+              onClick={() => void exportVideo("mp4")}
+            >
+              MP4 ↓
+            </button>
+          )}
       </div>
       <CacheStatus assets={assets} ids={ids} t={t} />
       {error && (

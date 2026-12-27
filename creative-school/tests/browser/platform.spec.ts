@@ -263,6 +263,10 @@ test("image corrections export a real PNG and video timeline exports audio/video
   const imageDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "PNG ↓", exact: true }).click();
   expect((await imageDownload).suggestedFilename()).toBe("source-edited.png");
+  await page.getByText("Скачать исходники проекта", { exact: true }).click();
+  const source = page.waitForEvent("download");
+  await page.getByRole("button", { name: "source.png", exact: true }).click();
+  expect((await source).suggestedFilename()).toBe("source.png");
   await page.getByLabel("Название", { exact: true }).fill("Cached photo");
   await expect(page.locator(".studio-save-status")).toContainText("Сохранено");
   await page.reload();
@@ -303,6 +307,16 @@ test("image corrections export a real PNG and video timeline exports audio/video
   const bytes = await readFile(path!);
   expect(bytes.subarray(0, 4).toString("hex")).toBe("1a45dfa3");
   expect(bytes.length).toBeGreaterThan(1000);
+  const mp4 = page.getByRole("button", { name: "MP4 ↓", exact: true });
+  if (await mp4.isVisible()) {
+    const mp4Download = page.waitForEvent("download");
+    await mp4.click();
+    const file = await mp4Download;
+    expect(file.suggestedFilename()).toBe("creative-school.mp4");
+    expect(
+      (await readFile((await file.path())!)).subarray(4, 8).toString(),
+    ).toBe("ftyp");
+  }
 });
 test("3D scene exports a valid GLB and translates editor controls", async ({
   page,

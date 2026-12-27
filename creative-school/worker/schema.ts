@@ -1,3 +1,8 @@
+const moderationStatements = [
+  "ALTER TABLE service_offers ADD COLUMN moderation_hidden INTEGER NOT NULL DEFAULT 0;",
+  "CREATE TABLE IF NOT EXISTS moderation_reports ( id TEXT PRIMARY KEY, reporter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL CHECK(kind IN ('project','wall','offer')), target TEXT NOT NULL, revision TEXT NOT NULL, reason TEXT NOT NULL CHECK(reason IN ('unsafe','personal','spam','other')), created_at TEXT NOT NULL, outcome TEXT NOT NULL DEFAULT 'open' CHECK(outcome IN ('open','dismissed','hidden','changed')), UNIQUE(reporter_id,kind,target,revision) );",
+  "CREATE INDEX IF NOT EXISTS idx_moderation_queue ON moderation_reports(outcome,created_at);",
+];
 // Additive, idempotent upgrade for existing installations. Also works on an empty bound D1 database.
 export const schemaStatements: string[] = [
   "CREATE TABLE IF NOT EXISTS users (\n  id TEXT PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE,\n  display_name TEXT NOT NULL,\n  pw_salt TEXT NOT NULL,\n  pw_hash TEXT NOT NULL,\n  created_at TEXT NOT NULL\n);",
@@ -39,6 +44,7 @@ export const schemaStatements: string[] = [
   "CREATE INDEX IF NOT EXISTS idx_service_orders_seller ON service_orders(seller_id,updated_at);",
   "CREATE TABLE IF NOT EXISTS wall_tiles ( week TEXT NOT NULL, slot INTEGER NOT NULL CHECK (slot BETWEEN 0 AND 23), owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, drawing TEXT NOT NULL, PRIMARY KEY (week, slot), UNIQUE (week, owner_id) );",
   "CREATE INDEX IF NOT EXISTS idx_wall_tiles_owner ON wall_tiles(owner_id, week DESC);",
+  ...moderationStatements,
 ];
 let upgrade: Promise<void> | null = null;
 export function ensureSchema(db: D1Database): Promise<void> {
@@ -49,16 +55,18 @@ export function ensureSchema(db: D1Database): Promise<void> {
   return upgrade;
 }
 async function apply(db: D1Database) {
+  let version = 0;
   try {
     const row = await db
       .prepare("SELECT version FROM cs_schema WHERE id=1")
       .first<{ version: number }>();
-    if (row && row.version >= 7) return;
+    version = row?.version ?? 0;
+    if (version >= 8) return;
   } catch {
     /* existing installation */
   }
   let newKind = false;
-  for (const sql of schemaStatements) {
+  for (const sql of version === 7 ? moderationStatements : schemaStatements) {
     const alter = sql.match(/^ALTER TABLE (\w+) ADD COLUMN (\w+)/i);
     if (alter) {
       const columns = await db
@@ -93,6 +101,7 @@ async function apply(db: D1Database) {
     "0005_platform.sql",
     "0006_services.sql",
     "0007_community_wall.sql",
+    "0008_moderation.sql",
   ])
     await db
       .prepare("INSERT OR IGNORE INTO d1_migrations(name) VALUES(?)")
@@ -105,7 +114,7 @@ async function apply(db: D1Database) {
     .run();
   await db
     .prepare(
-      "INSERT INTO cs_schema VALUES(1,7) ON CONFLICT(id) DO UPDATE SET version=7",
+      "INSERT INTO cs_schema VALUES(1,8) ON CONFLICT(id) DO UPDATE SET version=8",
     )
     .run();
 }

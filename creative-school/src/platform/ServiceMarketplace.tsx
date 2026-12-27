@@ -1,3 +1,4 @@
+import { ContentReport } from "./ContentReport";
 import { CreativeBrief } from "./CreativeBrief";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearch } from "wouter";
@@ -282,9 +283,11 @@ export default function ServiceMarketplace() {
       setBusy(false);
     }
   }
+  const requestedOffer = new URLSearchParams(urlSearch).get("offer");
   const list = (tab === "mine" ? mine : offers)
     .filter(
       (o) =>
+        (!requestedOffer || o.id === requestedOffer) &&
         (filter === "all" || o.category === filter) &&
         `${o.title} ${o.description} ${o.seller_name}`
           .toLowerCase()
@@ -750,6 +753,9 @@ export default function ServiceMarketplace() {
                         ? ` · ${t(L("Скрыто", "Hidden", "Жасырылған"))}`
                         : ""}
                     </small>
+                    {o.active && user?.id !== o.seller_id && (
+                      <ContentReport kind="offer" target={o.id} />
+                    )}
                     <div className="sm-card-footer">
                       <strong>{money(o.price)}</strong>
                       {user?.id === o.seller_id ? (

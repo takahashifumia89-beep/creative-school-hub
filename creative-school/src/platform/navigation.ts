@@ -3,7 +3,7 @@ export function safeReturnPath(value: string | null) {
     !value ||
     value.length > 2000 ||
     /[\\\u0000-\u0020]/.test(value) ||
-    !/^\/(programming|spark|wall|dashboard|learn|studio|projects|portfolio|marketplace|settings|achievements|notifications)(?:\/|\?|#|$)/.test(
+    !/^\/(p|programming|spark|wall|dashboard|learn|studio|projects|portfolio|marketplace|settings|achievements|notifications)(?:\/|\?|#|$)/.test(
       value,
     )
   )

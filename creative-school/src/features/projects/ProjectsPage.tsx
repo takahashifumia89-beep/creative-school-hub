@@ -167,28 +167,40 @@ export function ProjectsPage({ onToast }: { onToast: (text: string) => void }) {
       );
     });
   }
-  async function publish(p: ProjectMeta) {
+  async function publish(p: ProjectMeta, listed = true) {
     if (
       !confirm(
         t(
-          L(
-            "Опубликовать проект и его редактируемый исходник? Они станут доступны по публичной ссылке. Права на работу остаются у вас.",
-            "Publish this project and its editable source? They will be available through a public link. You retain ownership.",
-            "Жоба мен өңделетін түпнұсқаны жариялау керек пе? Олар ашық сілтеме арқылы қолжетімді болады. Авторлық құқық сізде қалады.",
-          ),
+          listed
+            ? L(
+                "Опубликовать проект и его редактируемый исходник? Они станут доступны по публичной ссылке. Права на работу остаются у вас.",
+                "Publish this project and its editable source? They will be available through a public link. You retain ownership.",
+                "Жоба мен өңделетін түпнұсқаны жариялау керек пе? Олар ашық сілтеме арқылы қолжетімді болады. Авторлық құқық сізде қалады.",
+              )
+            : L(
+                "Открыть доступ по ссылке? Любой с этой ссылкой сможет посмотреть работу и скачать исходник. В портфолио она не появится.",
+                "Share by link? Anyone with the link can view the work and download its source. It will stay out of the public portfolio.",
+                "Сілтеме арқылы қолжетімді ету керек пе? Сілтемесі бар кез келген адам жұмысты көріп, түпнұсқасын жүктей алады. Ол ашық портфолиода көрсетілмейді.",
+              ),
         ),
       )
     )
       return;
     await patch(
       p,
-      { status: "published", visibility: "public" },
+      { status: "published", visibility: listed ? "public" : "unlisted" },
       t(
-        L(
-          "Проект опубликован в портфолио.",
-          "Project published in your portfolio.",
-          "Жоба портфолиода жарияланды.",
-        ),
+        listed
+          ? L(
+              "Проект опубликован в портфолио.",
+              "Project published in your portfolio.",
+              "Жоба портфолиода жарияланды.",
+            )
+          : L(
+              "Доступ по ссылке открыт.",
+              "Link access enabled.",
+              "Сілтеме арқылы қолжетімді.",
+            ),
       ),
     );
   }
@@ -419,6 +431,41 @@ export function ProjectsPage({ onToast }: { onToast: (text: string) => void }) {
                                   ),
                                 )}
                               </button>
+                              {p.status === "published" &&
+                                p.visibility !== "private" && (
+                                  <button
+                                    disabled={!!busy}
+                                    onClick={(e) =>
+                                      menuAction(e, () =>
+                                        navigate(`/p/${p.id}`),
+                                      )
+                                    }
+                                  >
+                                    {t(
+                                      L(
+                                        "Открыть страницу по ссылке",
+                                        "Open shared page",
+                                        "Сілтеме бетін ашу",
+                                      ),
+                                    )}
+                                  </button>
+                                )}
+                              {p.status === "draft" && (
+                                <button
+                                  disabled={!!busy}
+                                  onClick={(e) =>
+                                    menuAction(e, () => void publish(p, false))
+                                  }
+                                >
+                                  {t(
+                                    L(
+                                      "Доступ только по ссылке",
+                                      "Share by link",
+                                      "Сілтеме арқылы бөлісу",
+                                    ),
+                                  )}
+                                </button>
+                              )}
                               {p.status === "published" ? (
                                 <button
                                   disabled={!!busy}
@@ -454,7 +501,7 @@ export function ProjectsPage({ onToast }: { onToast: (text: string) => void }) {
                                 </button>
                               ) : (
                                 <button
-                                  disabled={!!busy}
+                                  disabled={!!busy || p.status === "blocked"}
                                   onClick={(e) =>
                                     menuAction(e, () => void publish(p))
                                   }

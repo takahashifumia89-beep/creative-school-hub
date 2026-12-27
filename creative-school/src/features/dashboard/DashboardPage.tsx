@@ -190,6 +190,53 @@ export function DashboardPage({
                   )}
                   <ArrowRight size={15} />
                 </Link>
+                <nav
+                  className="mt-4 flex flex-wrap gap-2"
+                  aria-label={t(
+                    L(
+                      "От урока до портфолио",
+                      "From lesson to portfolio",
+                      "Сабақтан портфолиоға",
+                    ),
+                  )}
+                >
+                  <Link
+                    className="cs-action"
+                    href={
+                      recent[0]
+                        ? `/studio/${recent[0].kind}?project=${encodeURIComponent(recent[0].id)}`
+                        : "/studio/design"
+                    }
+                  >
+                    {t(
+                      recent[0]
+                        ? L(
+                            "Продолжить работу",
+                            "Resume project",
+                            "Жобаны жалғастыру",
+                          )
+                        : L("Открыть студию", "Open studio", "Студияны ашу"),
+                    )}
+                  </Link>
+                  <Link className="cs-action" href="/layout-practice">
+                    {t(
+                      L(
+                        "Повтори макет",
+                        "Recreate the layout",
+                        "Макетті қайтала",
+                      ),
+                    )}
+                  </Link>
+                  <Link className="cs-action" href="/portfolio">
+                    {t(
+                      L(
+                        "Оформить портфолио",
+                        "Build a portfolio",
+                        "Портфолио жасау",
+                      ),
+                    )}
+                  </Link>
+                </nav>
                 <div className="cs-learning-progress">
                   <span>
                     {completed.size}/{lessons.length}{" "}

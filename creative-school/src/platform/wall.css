@@ -245,3 +245,38 @@ a.wall-empty:hover,
   border-radius: 4px;
   background-color: #ffffff15;
 }
+
+.wall-report {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  z-index: 1;
+  text-align: right;
+}
+.wall-report:has([aria-expanded="true"]) {
+  z-index: 4;
+}
+.wall-report > button {
+  background: #151421c9;
+}
+.wall-report > div {
+  position: absolute;
+  right: 0;
+  width: 160px;
+}
+.wall-report > span {
+  position: absolute;
+  right: 0;
+  width: max-content;
+  background: #151421;
+  padding: 3px;
+}
+@media (max-width: 740px) {
+  .wall-report > div {
+    position: fixed;
+    inset: auto 12px 12px;
+    width: auto;
+    max-width: none;
+    text-align: start;
+  }
+}
