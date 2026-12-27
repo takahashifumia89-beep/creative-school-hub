@@ -3,6 +3,11 @@ import { frontendPreview } from "./frontend-preview";
 import { workspaceIndex } from "./workspace";
 import { serviceRoute } from "./services";
 import { ensureSchema } from "./schema";
+import {
+  clearFailedSignIn,
+  failedSignInCooldown,
+  recordFailedSignIn,
+} from "./auth-protection";
 import { curriculum, lessonMap } from "../src/platform/curriculum";
 import {
   designSchema,
@@ -48,31 +53,8 @@ const json = (data: unknown, status = 200, headers: HeadersInit = {}) =>
       ...headers,
     },
   });
-export function seoResponse(req: Request) {
-  const url = new URL(req.url);
-  if (req.method !== "GET" && req.method !== "HEAD") return;
-  const headers = {
-    "Cache-Control": "public, max-age=3600",
-    "X-Content-Type-Options": "nosniff",
-  };
-  if (url.pathname === "/robots.txt")
-    return new Response(
-      req.method === "HEAD"
-        ? null
-        : `User-agent: *\nAllow: /\n\nSitemap: ${url.origin}/sitemap.xml\n`,
-      { headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" } },
-    );
-  if (url.pathname === "/sitemap.xml") {
-    const paths = ["/", "/spark", "/wall", "/layout-practice", "/programming"];
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths
-      .map((path) => `  <url><loc>${url.origin}${path}</loc></url>`)
-      .join("\n")}\n</urlset>\n`;
-    return new Response(req.method === "HEAD" ? null : xml, {
-      headers: { ...headers, "Content-Type": "application/xml; charset=utf-8" },
-    });
-  }
-}
-const fail = (error: string, status = 400) => json({ error }, status);
+const fail = (error: string, status = 400, headers: HeadersInit = {}) =>
+  json({ error }, status, headers);
 const cookie = (token: string, seconds = 2592000) =>
   `cs_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${seconds}`;
 const tokenFrom = (r: Request) =>
@@ -273,7 +255,8 @@ async function route(req: Request, env: Env): Promise<Response> {
   if (!path.startsWith("/api/")) return fail("NOT_FOUND", 404);
   if (path === "/api/healthz") return json({ status: "ok" });
   const ip = req.headers.get("CF-Connecting-IP") ?? "local";
-  if (!(await limit(db, `api:${ip}`, 300, 60))) return fail("RATE_LIMIT", 429);
+  if (!(await limit(db, `api:${ip}`, 300, 60)))
+    return fail("RATE_LIMIT", 429, { "Retry-After": "60" });
   const write = !["GET", "HEAD"].includes(method);
   if (write) {
     if (req.headers.get("Origin") && req.headers.get("Origin") !== url.origin)
@@ -306,7 +289,7 @@ async function route(req: Request, env: Env): Promise<Response> {
       !(await limit(db, `auth:${ip}`, 15, 900)) ||
       !(await limit(db, `email:${email}`, 10, 900))
     )
-      return fail("RATE_LIMIT", 429);
+      return fail("RATE_LIMIT", 429, { "Retry-After": "900" });
     if (path === "/api/auth/signup") {
       const name = text(b.displayName, 80);
       if (
@@ -353,7 +336,17 @@ async function route(req: Request, env: Env): Promise<Response> {
       );
     }
     if (path === "/api/auth/signin") {
-      if (password.length > 200) return fail("LOGIN_INVALID", 401);
+      const cooldown = await failedSignInCooldown(db, email);
+      if (cooldown)
+        return fail("RATE_LIMIT", 429, {
+          "Retry-After": String(cooldown),
+        });
+      if (password.length > 200) {
+        const retryAfter = await recordFailedSignIn(db, email);
+        return retryAfter
+          ? fail("RATE_LIMIT", 429, { "Retry-After": String(retryAfter) })
+          : fail("LOGIN_INVALID", 401);
+      }
       const u = await db
         .prepare("SELECT * FROM users WHERE email=?")
         .bind(email)
@@ -363,7 +356,13 @@ async function route(req: Request, env: Env): Promise<Response> {
         String(u?.pw_salt ?? "v2:dummy"),
         String(u?.pw_hash ?? "0".repeat(64)),
       );
-      if (!u || !ok) return fail("LOGIN_INVALID", 401);
+      if (!u || !ok) {
+        const retryAfter = await recordFailedSignIn(db, email);
+        return retryAfter
+          ? fail("RATE_LIMIT", 429, { "Retry-After": String(retryAfter) })
+          : fail("LOGIN_INVALID", 401);
+      }
+      await clearFailedSignIn(db, email);
       return json({ user: publicUser(u) }, 200, {
         "Set-Cookie": await session(db, String(u.id)),
       });
@@ -913,8 +912,6 @@ async function route(req: Request, env: Env): Promise<Response> {
 }
 export default {
   async fetch(req: Request, env: Env) {
-    const seo = seoResponse(req);
-    if (seo) return seo;
     if (
       req.method === "GET" &&
       new URL(req.url).pathname === "/api/frontend-preview"

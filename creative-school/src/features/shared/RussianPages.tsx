@@ -137,7 +137,7 @@ export function LandingPage({
         <EditorLauncher />
       </section>
       <footer className="relative z-10 flex justify-between px-6 py-8 text-xs sm:px-12 lg:px-16">
-        <span>© 2026 Creative School</span>
+        <span>© 2026 Creative School · Автор: Siazbek Nygmet</span>
         <span className="font-mono-ui uppercase tracking-wider">
           {tx("Для любознательных")}
         </span>
