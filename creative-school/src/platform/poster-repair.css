@@ -1,0 +1,213 @@
+.repair-page {
+  min-height: 100dvh;
+  padding: clamp(16px, 4vw, 54px);
+  background: #f4efde;
+  color: #242522;
+}
+.repair-header,
+.repair-intro,
+.repair-workbench {
+  max-width: 1120px;
+  margin-inline: auto;
+}
+.repair-header,
+.repair-intro,
+.repair-stage-controls,
+.repair-tabs,
+.repair-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.repair-header a,
+.repair-page button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.repair-header {
+  font-size: 0.86rem;
+}
+.repair-intro {
+  margin-block: clamp(26px, 6vw, 78px) 14px;
+  align-items: flex-end;
+}
+.repair-intro h1 {
+  font-size: clamp(2.2rem, 7vw, 5.8rem);
+  line-height: 0.96;
+  letter-spacing: -0.075em;
+  font-weight: 750;
+  text-wrap: balance;
+}
+.repair-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 14px;
+  align-items: start;
+}
+.repair-stage,
+.repair-controls {
+  border: 1px solid #26232128;
+  border-radius: 14px;
+  background: #f9f6ed;
+  padding: clamp(12px, 2vw, 22px);
+}
+.repair-stage-controls {
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+.repair-poster {
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  display: flex;
+  justify-content: flex-end;
+  flex-direction: column;
+  aspect-ratio: 4 / 5;
+  width: min(100%, 410px);
+  margin-inline: auto;
+  overflow: hidden;
+  padding: 6%;
+  border-radius: 5px;
+  background: var(--repair-paper);
+  color: var(--repair-ink);
+  transition: transform 0.25s;
+  transform-origin: center;
+}
+.repair-poster.is-distant {
+  transform: scale(0.56);
+}
+.repair-poster[data-align="left"] {
+  text-align: left;
+}
+.repair-poster[data-align="center"] {
+  text-align: center;
+}
+.repair-poster[data-align="right"] {
+  text-align: right;
+}
+.repair-poster h2 {
+  position: relative;
+  z-index: 1;
+  font-size: var(--repair-size);
+  line-height: 0.9;
+  letter-spacing: -0.07em;
+  font-weight: 840;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.repair-poster p {
+  position: relative;
+  margin-top: 2cqw;
+  font-size: 4cqw;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+.repair-shape {
+  position: absolute;
+  inset: 8% 5% auto;
+  height: 45%;
+  border-radius: 80% 80% 20% 20%;
+  background: repeating-linear-gradient(
+    175deg,
+    var(--repair-accent) 0 4px,
+    transparent 4px 15px
+  );
+  opacity: 0.75;
+}
+.repair-poster-garden .repair-shape {
+  inset: 10% 24% auto;
+  background: radial-gradient(
+    ellipse at 40% 36%,
+    #f2ad78,
+    var(--repair-accent) 55%,
+    #99785e
+  );
+  border-radius: 56% 45% 65% 45%;
+}
+.repair-poster-orbit .repair-shape {
+  inset: 15% auto auto -16%;
+  width: 70%;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 9px,
+    var(--repair-accent) 10px 12px
+  );
+}
+.repair-controls {
+  display: grid;
+  gap: 14px;
+}
+.repair-brief {
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+.repair-controls fieldset {
+  min-width: 0;
+}
+.repair-controls legend {
+  font-weight: 650;
+  margin-bottom: 5px;
+}
+.repair-options {
+  justify-content: flex-start;
+}
+.repair-page button {
+  border: 1px solid #25232038;
+  border-radius: 7px;
+  padding: 6px 9px;
+  min-height: 36px;
+}
+.repair-page button[aria-pressed="true"] {
+  border-color: #253727;
+  background: #d9e6ca;
+}
+.repair-page button.repair-swatch {
+  width: 34px;
+  padding: 0;
+}
+.repair-swatches .repair-swatch[aria-pressed="true"] {
+  outline: 2px solid #3c4b3a;
+  outline-offset: 2px;
+}
+.repair-page button.repair-primary {
+  justify-content: center;
+  background: #253727;
+  color: #fffaf0;
+  font-weight: 650;
+}
+.repair-result {
+  display: grid;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+.repair-result ul {
+  display: grid;
+  gap: 4px;
+}
+.repair-result button {
+  justify-self: start;
+}
+.repair-page button:focus-visible,
+.repair-page a:focus-visible {
+  outline: 2px solid #315e39;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .repair-workbench {
+    grid-template-columns: 1fr;
+  }
+  .repair-poster {
+    width: min(100%, 300px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .repair-poster {
+    transition: none;
+  }
+}

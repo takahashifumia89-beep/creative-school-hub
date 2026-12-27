@@ -97,6 +97,7 @@ function WithUser({ children }: { children: (user: User) => ReactNode }) {
 
 import { fetchStats, signOut, type Stats } from "@/lib/api";
 const WallPage = lazy(() => import("@/platform/WallPage"));
+const PosterRepair = lazy(() => import("@/platform/PosterRepair"));
 const navGroups = [
   {
     label: "Рабочее пространство",
@@ -104,6 +105,7 @@ const navGroups = [
       { href: "/dashboard", label: "Обзор", icon: LayoutDashboard },
       { href: "/spark", label: "Искра", icon: Sparkles },
       { href: "/wall", label: "Стена", icon: Palette },
+      { href: "/poster-repair", label: "Сломанная афиша", icon: Palette },
       { href: "/learn", label: "Обучение", icon: Compass },
       { href: "/programming", label: "Веб-разработка", icon: Code2 },
       { href: "/projects", label: "Проекты", icon: FolderKanban },
@@ -571,7 +573,7 @@ function App() {
   const { user } = useSession();
   const publicRoute =
     location === "/" ||
-    (location === "/wall" && !user) ||
+    ((location === "/wall" || location === "/poster-repair") && !user) ||
     (location === "/spark" && !user) ||
     location === "/auth" ||
     location.startsWith("/u/") ||
@@ -585,6 +587,9 @@ function App() {
           </Route>
           <Route path="/wall">
             <WallPage />
+          </Route>
+          <Route path="/poster-repair">
+            <PosterRepair />
           </Route>
           <Route path="/programming">
             <ProgrammingPage />

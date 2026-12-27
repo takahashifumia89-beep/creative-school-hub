@@ -108,6 +108,28 @@ export function LandingPage({
       <Suspense fallback={null}>
         <WallPreview />
       </Suspense>
+      <section className="relative z-10 mx-auto max-w-[1280px] px-6 pb-12 sm:px-12 lg:px-16">
+        <Link
+          href="/poster-repair"
+          className="group flex flex-wrap items-center justify-between gap-4 rounded-[15px] bg-[#e1e9ce] p-5 text-[#232d25] transition-colors hover:bg-[#d2dfba] sm:p-9"
+        >
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-4xl">
+              {t(L("Сломанная афиша", "Broken Poster", "Бұзылған афиша"))}
+            </h2>
+            <p className="mt-1 text-sm">
+              {t(
+                L(
+                  "Исправь три макета",
+                  "Repair three layouts",
+                  "Үш макетті түзет",
+                ),
+              )}
+            </p>
+          </div>
+          <ArrowRight size={24} aria-hidden="true" />
+        </Link>
+      </section>
       <section className="relative z-10 mx-auto max-w-[1280px] border-t px-6 py-12 sm:px-12 lg:px-16">
         <div className="cs-section-heading">
           <h2>{t(L("Студии", "Studios", "Студиялар"))}</h2>
