@@ -1,3 +1,4 @@
+import { readWall, addWallTile, removeWallTile } from "./wall";
 import { frontendPreview } from "./frontend-preview";
 import { workspaceIndex } from "./workspace";
 import { serviceRoute } from "./services";
@@ -441,6 +442,15 @@ async function route(req: Request, env: Env): Promise<Response> {
     )
     .bind(token, Date.now())
     .first<Row>();
+  if (path === "/api/wall" && method === "GET")
+    return json(
+      await readWall(
+        db,
+        url.searchParams.get("week") ?? "",
+        user ? String(user.id) : null,
+        url.searchParams.get("preview") === "1",
+      ),
+    );
   if (path === "/api/me")
     return user ? json({ user: publicUser(user) }) : fail("UNAUTHORIZED", 401);
   if (path === "/api/workspace-index" && method === "GET")
@@ -455,6 +465,16 @@ async function route(req: Request, env: Env): Promise<Response> {
     return (await serviceRoute(db, path, method, b, null))!;
   if (!user) return fail("UNAUTHORIZED", 401);
   const uid = String(user.id);
+  if (path === "/api/wall" && method === "POST") {
+    const error = await addWallTile(db, uid, b);
+    return error
+      ? fail(error, error === "CONFLICT" ? 409 : 400)
+      : json({ ok: true }, 201);
+  }
+  if (path === "/api/wall" && method === "DELETE")
+    return (await removeWallTile(db, uid, b.week))
+      ? json({ ok: true })
+      : fail("NOT_FOUND", 404);
   if (write && !(await limit(db, `write:${uid}`, 120, 60)))
     return fail("RATE_LIMIT", 429);
   const serviceResponse = await serviceRoute(db, path, method, b, { id: uid });
@@ -799,7 +819,7 @@ async function route(req: Request, env: Env): Promise<Response> {
       return json({ recovery });
     }
     if (path === "/api/security/export") {
-      const [p, x, l, offers, orders] = await Promise.all([
+      const [p, x, l, offers, orders, tiles] = await Promise.all([
         db.prepare("SELECT * FROM projects WHERE owner_id=?").bind(uid).all(),
         db.prepare("SELECT * FROM xp_events WHERE user_id=?").bind(uid).all(),
         db
@@ -816,6 +836,12 @@ async function route(req: Request, env: Env): Promise<Response> {
           )
           .bind(uid, uid)
           .all(),
+        db
+          .prepare(
+            "SELECT week,slot,drawing FROM wall_tiles WHERE owner_id=? ORDER BY week DESC",
+          )
+          .bind(uid)
+          .all(),
       ]);
       return json({
         user: publicUser(user),
@@ -824,6 +850,7 @@ async function route(req: Request, env: Env): Promise<Response> {
         lessons: l.results,
         serviceOffers: offers.results,
         serviceOrders: orders.results,
+        wallDrawings: tiles.results,
       });
     }
   }

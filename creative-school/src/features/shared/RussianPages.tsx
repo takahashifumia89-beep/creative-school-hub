@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { useSession } from "@/platform/session";
 import { InstallAppButton } from "@/platform/install-app";
 import { SparkLanding } from "@/platform/SparkSpotlight";
@@ -7,6 +8,12 @@ import { useCopy } from "@/platform/copy";
 import { ArrowRight, Moon, Sun } from "lucide-react";
 import { Link } from "wouter";
 import { Logo } from "@/features/shared/Logo";
+const WallPreview = lazy(() =>
+  import("@/platform/WallPage").then((module) => ({
+    default: module.WallPreview,
+  })),
+);
+
 export function LandingPage({
   isDark,
   onTheme,
@@ -98,6 +105,9 @@ export function LandingPage({
         </div>
         <SparkLanding />
       </section>
+      <Suspense fallback={null}>
+        <WallPreview />
+      </Suspense>
       <section className="relative z-10 mx-auto max-w-[1280px] border-t px-6 py-12 sm:px-12 lg:px-16">
         <div className="cs-section-heading">
           <h2>{t(L("Студии", "Studios", "Студиялар"))}</h2>
