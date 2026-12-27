@@ -12,12 +12,12 @@ test("the reference challenge uses editable layers and preserves each draft", as
     page.getByRole("img", { name: "Радиосигнал", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Сравнить", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Сходство 0%");
+  await expect(page.locator(".layout-practice-result")).toContainText("Сходство 0%");
   await page
     .getByRole("button", { name: "Прямоугольник", exact: true })
     .click();
   await page.getByRole("button", { name: "Сравнить", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Элементы 1/9");
+  await expect(page.locator(".layout-practice-result")).toContainText("Элементы 1/9");
   await page.getByRole("button", { name: "Наложить копию" }).click();
   await expect(
     page.getByRole("img", { name: "Твоя копия поверх образца" }),
@@ -28,7 +28,7 @@ test("the reference challenge uses editable layers and preserves each draft", as
   ).toBeVisible();
   await page.getByRole("button", { name: "Радиосигнал" }).click();
   await page.getByRole("button", { name: "Сравнить", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Элементы 1/9");
+  await expect(page.locator(".layout-practice-result")).toContainText("Элементы 1/9");
   await page.setViewportSize({ width: 390, height: 844 });
   expect(
     await page.evaluate(
