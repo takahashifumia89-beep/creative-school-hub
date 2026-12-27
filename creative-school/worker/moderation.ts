@@ -19,6 +19,16 @@ const reply = (body: unknown, status = 200) =>
     },
   });
 
+async function drawingRevision(drawing: string) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(drawing),
+  );
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
 async function publicRevision(db: D1Database, kind: Kind, id: string) {
   if (kind === "wall") {
     const location = id.match(wallTarget);
@@ -27,7 +37,7 @@ async function publicRevision(db: D1Database, kind: Kind, id: string) {
       .prepare("SELECT drawing FROM wall_tiles WHERE week=? AND slot=?")
       .bind(location[1], Number(location[2]))
       .first<{ drawing: string }>();
-    return tile?.drawing;
+    return tile ? drawingRevision(tile.drawing) : undefined;
   }
   if (!/^[\w-]{1,80}$/.test(id)) return undefined;
   const row = await db
@@ -111,9 +121,24 @@ export async function reviewReports(
     if (record.kind === "wall") {
       const location = record.target.match(wallTarget);
       if (!location) return reply({ error: "INVALID_INPUT" }, 400);
+      const week = location[1],
+        slot = Number(location[2]);
+      const tile = await db
+        .prepare("SELECT drawing FROM wall_tiles WHERE week=? AND slot=?")
+        .bind(week, slot)
+        .first<{ drawing: string }>();
+      if (!tile || (await drawingRevision(tile.drawing)) !== record.revision) {
+        await db
+          .prepare(
+            "UPDATE moderation_reports SET outcome='changed' WHERE kind=? AND target=? AND revision=? AND outcome='open'",
+          )
+          .bind(record.kind, record.target, record.revision)
+          .run();
+        return reply({ outcome: "changed" });
+      }
       action = db
         .prepare("DELETE FROM wall_tiles WHERE week=? AND slot=? AND drawing=?")
-        .bind(location[1], Number(location[2]), record.revision);
+        .bind(week, slot, tile.drawing);
     } else {
       action = db
         .prepare(

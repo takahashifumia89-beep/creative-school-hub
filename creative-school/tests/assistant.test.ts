@@ -135,7 +135,11 @@ test("assistant uses only the fixed Cloudflare binding even with an old OpenAI s
         assert.equal(input.max_completion_tokens, assistantMaxOutputTokens);
         assert.equal(input.chat_template_kwargs.enable_thinking, false);
         assert(input.messages[0].content.includes("Kazakh"));
-        assert(input.messages[0].content.includes("No MP4 export"));
+        assert(
+          input.messages[0].content.includes(
+            "only when the browser supports MP4 recording",
+          ),
+        );
         assert.equal(input.messages[0].role, "system");
         assert.equal(input.messages.at(-1).content, request.message);
         assert(!JSON.stringify(input).includes(key));
