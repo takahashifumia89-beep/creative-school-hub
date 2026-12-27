@@ -96,12 +96,14 @@ function WithUser({ children }: { children: (user: User) => ReactNode }) {
 }
 
 import { fetchStats, signOut, type Stats } from "@/lib/api";
+const WallPage = lazy(() => import("@/platform/WallPage"));
 const navGroups = [
   {
     label: "Рабочее пространство",
     items: [
       { href: "/dashboard", label: "Обзор", icon: LayoutDashboard },
       { href: "/spark", label: "Искра", icon: Sparkles },
+      { href: "/wall", label: "Стена", icon: Palette },
       { href: "/learn", label: "Обучение", icon: Compass },
       { href: "/programming", label: "Веб-разработка", icon: Code2 },
       { href: "/projects", label: "Проекты", icon: FolderKanban },
@@ -569,6 +571,7 @@ function App() {
   const { user } = useSession();
   const publicRoute =
     location === "/" ||
+    (location === "/wall" && !user) ||
     (location === "/spark" && !user) ||
     location === "/auth" ||
     location.startsWith("/u/") ||
@@ -579,6 +582,9 @@ function App() {
         <Switch>
           <Route path="/">
             {() => <LandingPage onTheme={toggleTheme} isDark={isDark} />}
+          </Route>
+          <Route path="/wall">
+            <WallPage />
           </Route>
           <Route path="/programming">
             <ProgrammingPage />

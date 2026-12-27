@@ -37,6 +37,8 @@ export const schemaStatements: string[] = [
   "CREATE TABLE IF NOT EXISTS service_orders(id TEXT PRIMARY KEY,offer_id TEXT NOT NULL REFERENCES service_offers(id) ON DELETE CASCADE,buyer_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,seller_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title TEXT NOT NULL,price INTEGER NOT NULL,days INTEGER NOT NULL,revisions INTEGER NOT NULL,deliverables TEXT NOT NULL,brief TEXT NOT NULL,contact TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',delivery_note TEXT NOT NULL DEFAULT '',version INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);",
   "CREATE INDEX IF NOT EXISTS idx_service_orders_buyer ON service_orders(buyer_id,updated_at);",
   "CREATE INDEX IF NOT EXISTS idx_service_orders_seller ON service_orders(seller_id,updated_at);",
+  "CREATE TABLE IF NOT EXISTS wall_tiles ( week TEXT NOT NULL, slot INTEGER NOT NULL CHECK (slot BETWEEN 0 AND 23), owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, drawing TEXT NOT NULL, PRIMARY KEY (week, slot), UNIQUE (week, owner_id) );",
+  "CREATE INDEX IF NOT EXISTS idx_wall_tiles_owner ON wall_tiles(owner_id, week DESC);",
 ];
 let upgrade: Promise<void> | null = null;
 export function ensureSchema(db: D1Database): Promise<void> {
@@ -51,7 +53,7 @@ async function apply(db: D1Database) {
     const row = await db
       .prepare("SELECT version FROM cs_schema WHERE id=1")
       .first<{ version: number }>();
-    if (row && row.version >= 6) return;
+    if (row && row.version >= 7) return;
   } catch {
     /* existing installation */
   }
@@ -90,6 +92,7 @@ async function apply(db: D1Database) {
     "0004_progress.sql",
     "0005_platform.sql",
     "0006_services.sql",
+    "0007_community_wall.sql",
   ])
     await db
       .prepare("INSERT OR IGNORE INTO d1_migrations(name) VALUES(?)")
@@ -102,7 +105,7 @@ async function apply(db: D1Database) {
     .run();
   await db
     .prepare(
-      "INSERT INTO cs_schema VALUES(1,6) ON CONFLICT(id) DO UPDATE SET version=6",
+      "INSERT INTO cs_schema VALUES(1,7) ON CONFLICT(id) DO UPDATE SET version=7",
     )
     .run();
 }
