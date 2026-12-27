@@ -4,6 +4,8 @@
 
 Editors save after 1.8 seconds of inactivity once a title is present. Changes are also backed up to account-, editor- and project-scoped localStorage. A recovered draft is offered explicitly, not applied over server data silently. JSON download remains available if storage is unavailable. Local backup is not an off-device backup; clearing browser data removes it.
 
+The "Recreate the Layout" exercise stores guest drafts in browser storage. When signed in, each challenge is saved as a private, account-owned design project in D1 and can be reopened on another device. Drafts are separated by account; if a local draft conflicts with the saved account version, the user chooses which copy to keep.
+
 Every mutation of an existing project requires its current `version`. A stale mutation returns HTTP 409. A failed load cannot enable editing. A conflict requires downloading your copy, reloading the current server version and reconciling changes; automatic merge is not implemented. Unsaved navigation warns on link clicks and tab close. Browser history navigation still relies on the local recovery draft.
 
 Publishing intentionally makes the editable document available to viewers. The confirmation states this; work remains owned by its author. Public portfolios expose only `published` + `public` projects, while a direct project link may also expose `unlisted` work. Private/draft documents cannot be read through public endpoints. Raw SVG markup is never rendered from uploaded documents; document previews use validated data and React escaping.
