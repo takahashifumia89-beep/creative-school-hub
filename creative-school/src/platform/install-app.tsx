@@ -31,6 +31,7 @@ type InstallNavigator = Navigator & {
   standalone?: boolean;
   userAgentData?: {
     platform: string;
+    mobile?: boolean;
     getHighEntropyValues(
       hints: string[],
     ): Promise<{ architecture?: string; bitness?: string }>;
@@ -43,8 +44,16 @@ function deviceOf(navigator: InstallNavigator): Device {
     (platform === "MacIntel" && maxTouchPoints > 1)
   )
     return "ios";
-  if (/Android/i.test(userAgent)) return "android";
-  const desktop = userAgentData?.platform ?? userAgent;
+  const desktop = userAgentData?.platform || userAgent;
+  if (
+    /Android/i.test(userAgent) ||
+    /Android/i.test(desktop) ||
+    userAgentData?.mobile ||
+    (/Linux/i.test(desktop) && maxTouchPoints > 0 && !/CrOS/i.test(userAgent))
+  ) {
+    // Android's desktop site mode can advertise a Linux x64 desktop.
+    return "android";
+  }
   if (/Mac/i.test(desktop)) return "mac";
   if (/Windows/i.test(desktop)) return "windows";
   if (/Linux/i.test(desktop) && !/CrOS/i.test(userAgent)) return "linux";
