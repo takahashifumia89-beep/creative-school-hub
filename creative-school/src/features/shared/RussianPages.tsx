@@ -110,19 +110,19 @@ export function LandingPage({
       </Suspense>
       <section className="relative z-10 mx-auto max-w-[1280px] px-6 pb-12 sm:px-12 lg:px-16">
         <Link
-          href="/poster-repair"
+          href="/layout-practice"
           className="group flex flex-wrap items-center justify-between gap-4 rounded-[15px] bg-[#e1e9ce] p-5 text-[#232d25] transition-colors hover:bg-[#d2dfba] sm:p-9"
         >
           <div>
             <h2 className="text-2xl font-semibold tracking-tight sm:text-4xl">
-              {t(L("Сломанная афиша", "Broken Poster", "Бұзылған афиша"))}
+              {t(L("Повтори макет", "Recreate the Layout", "Макетті қайтала"))}
             </h2>
             <p className="mt-1 text-sm">
               {t(
                 L(
-                  "Исправь три макета",
-                  "Repair three layouts",
-                  "Үш макетті түзет",
+                  "Четыре сложных образца для практики",
+                  "Four intricate layouts to recreate",
+                  "Қайталауға арналған төрт күрделі макет",
                 ),
               )}
             </p>

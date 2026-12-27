@@ -1,0 +1,136 @@
+.layout-practice {
+  margin-inline: auto;
+  max-width: 1520px;
+  min-height: 100dvh;
+  padding: clamp(12px, 3vw, 44px);
+}
+.layout-practice-header,
+.layout-practice-header nav,
+.layout-practice-title,
+.layout-practice-palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.layout-practice-header {
+  justify-content: space-between;
+}
+.layout-practice-header a,
+.layout-practice button:not(.design-workbench button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.layout-practice h1 {
+  margin-block: clamp(23px, 4vw, 48px) 13px;
+  font-size: clamp(2rem, 5.5vw, 4rem);
+  font-weight: 750;
+  letter-spacing: -0.065em;
+  line-height: 1;
+}
+.layout-practice-grid {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.23fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(10px, 2vw, 23px);
+}
+.layout-practice-title {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.layout-practice-title h2 {
+  font-weight: 700;
+  font-size: 1rem;
+}
+.layout-reference {
+  position: sticky;
+  top: 10px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+}
+.layout-reference-art {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.layout-reference-art > * {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.layout-reference-art svg {
+  display: block;
+  width: 100%;
+  max-height: 330px;
+}
+.layout-reference-overlay {
+  pointer-events: none;
+}
+.layout-practice button:not(.design-workbench button) {
+  justify-content: center;
+  padding: 6px 9px;
+  min-height: 35px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 7px;
+  font-size: 0.78rem;
+}
+.layout-practice button:not(.design-workbench button)[aria-pressed="true"] {
+  background: hsl(var(--muted));
+  border-color: hsl(var(--primary));
+}
+.layout-practice button.layout-practice-primary {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-weight: 650;
+}
+.layout-practice-title span {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+}
+.layout-practice-palette button:not(.design-workbench button) {
+  min-height: 24px;
+  width: 24px;
+  padding: 0;
+  border-radius: 50%;
+}
+.layout-reference label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.8rem;
+}
+.layout-reference input {
+  min-width: 0;
+}
+.layout-practice-result {
+  display: grid;
+  gap: 3px;
+  font-size: 0.8rem;
+}
+.layout-practice-result strong {
+  font-size: 1.08rem;
+}
+.layout-editor {
+  min-width: 0;
+}
+.layout-practice button:disabled {
+  opacity: 0.45;
+}
+@media (max-width: 900px) {
+  .layout-practice-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .layout-reference {
+    position: static;
+  }
+  .layout-reference-art {
+    max-width: 360px;
+    margin-inline: auto;
+  }
+}
